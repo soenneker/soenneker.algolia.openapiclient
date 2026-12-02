@@ -16646,6 +16646,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SearchParams"
+              },
+              "example": {
+                "query": "myQuery",
+                "facetFilters": [
+                  "tags:algolia"
+                ]
               }
             }
           }
@@ -16717,6 +16723,25 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SearchSearchRequest"
+              },
+              "example": {
+                "requests": [
+                  {
+                    "indexName": "theIndexName",
+                    "type": "facet",
+                    "facet": "theFacet",
+                    "facetQuery": "theFacetQuery",
+                    "query": "theQuery",
+                    "maxFacetHits": 50
+                  },
+                  {
+                    "indexName": "theIndexName",
+                    "query": "myQuery",
+                    "hitsPerPage": 50,
+                    "type": "default"
+                  }
+                ],
+                "strategy": "stopIfEnoughMatches"
               }
             }
           },
@@ -16809,6 +16834,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SearchSearchForFacetValuesRequest"
+              },
+              "example": {
+                "facetQuery": "stephen"
               }
             }
           }
@@ -16890,6 +16918,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BrowseParams"
+              },
+              "example": {
+                "query": "myQuery",
+                "facetFilters": [
+                  "tags:algolia"
+                ]
               }
             }
           }
@@ -17913,6 +17947,23 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SearchIndexSettings"
+              },
+              "example": {
+                "searchableAttributes": [
+                  "brand",
+                  "name",
+                  "categories",
+                  "unordered(description)"
+                ],
+                "customRanking": [
+                  "desc(popularity)"
+                ],
+                "attributesForFaceting": [
+                  "searchable(brand)",
+                  "type",
+                  "categories",
+                  "price"
+                ]
               }
             }
           },
