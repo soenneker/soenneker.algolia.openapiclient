@@ -59,6 +59,8 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             else if (parseNode.GetChildNode("decompoundQuery") is { } nullNodeDecompoundQuery && nullNodeDecompoundQuery.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DecompoundQuery = null;
             if (parseNode.GetChildNode("disableExactOnAttributes") is null) { _explicitNullValueDisableExactOnAttributes = default!; _explicitNullProperties?.Remove("disableExactOnAttributes"); }
             else if (parseNode.GetChildNode("disableExactOnAttributes") is { } nullNodeDisableExactOnAttributes && nullNodeDisableExactOnAttributes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DisableExactOnAttributes = null;
+            if (parseNode.GetChildNode("disableNeuralSearch") is null) { _explicitNullValueDisableNeuralSearch = default!; _explicitNullProperties?.Remove("disableNeuralSearch"); }
+            else if (parseNode.GetChildNode("disableNeuralSearch") is { } nullNodeDisableNeuralSearch && nullNodeDisableNeuralSearch.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DisableNeuralSearch = null;
             if (parseNode.GetChildNode("disableTypoToleranceOnAttributes") is null) { _explicitNullValueDisableTypoToleranceOnAttributes = default!; _explicitNullProperties?.Remove("disableTypoToleranceOnAttributes"); }
             else if (parseNode.GetChildNode("disableTypoToleranceOnAttributes") is { } nullNodeDisableTypoToleranceOnAttributes && nullNodeDisableTypoToleranceOnAttributes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DisableTypoToleranceOnAttributes = null;
             if (parseNode.GetChildNode("distinct") is null) { _explicitNullValueDistinct = default!; _explicitNullProperties?.Remove("distinct"); }
@@ -322,6 +324,9 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         public List<string> DisableExactOnAttributes { get => _explicitNullValueDisableExactOnAttributes; set { _explicitNullValueDisableExactOnAttributes = value; AdditionalData?.Remove("disableExactOnAttributes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("disableExactOnAttributes"); else _explicitNullProperties?.Remove("disableExactOnAttributes"); } }
         private List<string> _explicitNullValueDisableExactOnAttributes = default!;
 #endif
+        /// <summary>Whether to disable NeuralSearch for this search.</summary>
+        public bool? DisableNeuralSearch { get => _explicitNullValueDisableNeuralSearch; set { _explicitNullValueDisableNeuralSearch = value; AdditionalData?.Remove("disableNeuralSearch"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("disableNeuralSearch"); else _explicitNullProperties?.Remove("disableNeuralSearch"); } }
+        private bool? _explicitNullValueDisableNeuralSearch = default!;
         /// <summary>Attributes for which you want to turn off [typo tolerance](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance).Attribute names are case-sensitiveReturning only exact matches can help when- [Searching in hyphenated attributes](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance/how-to/how-to-search-in-hyphenated-attributes).- Reducing the number of matches when you have too many.  This can happen with attributes that are long blocks of text, such as product descriptions.Consider alternatives such as `disableTypoToleranceOnWords` or adding synonyms if your attributes have intentional unusual spellings that might look like typos.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -714,6 +719,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             AttributeCriteriaComputedByMinProximity = false;
             ClickAnalytics = false;
             DecompoundQuery = true;
+            DisableNeuralSearch = false;
             EnableABTest = true;
             EnablePersonalization = false;
             EnableReRanking = true;
@@ -754,7 +760,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(77)
+            return new Dictionary<string, Action<IParseNode>>(78)
             {
                 { "advancedSyntax", n => { AdvancedSyntax = n.GetBoolValue(); } },
                 { "advancedSyntaxFeatures", n => { AdvancedSyntaxFeatures = n.GetCollectionOfEnumValues<global::Soenneker.Algolia.OpenApiClient.Models.SearchAdvancedSyntaxFeatures>()?.AsList(); } },
@@ -777,6 +783,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
                 { "clickAnalytics", n => { ClickAnalytics = n.GetBoolValue(); } },
                 { "decompoundQuery", n => { DecompoundQuery = n.GetBoolValue(); } },
                 { "disableExactOnAttributes", n => { DisableExactOnAttributes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "disableNeuralSearch", n => { DisableNeuralSearch = n.GetBoolValue(); } },
                 { "disableTypoToleranceOnAttributes", n => { DisableTypoToleranceOnAttributes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "distinct", n => { Distinct = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CrawlerDistinct>(global::Soenneker.Algolia.OpenApiClient.Models.CrawlerDistinct.CreateFromDiscriminatorValue); } },
                 { "enableABTest", n => { EnableABTest = n.GetBoolValue(); } },
@@ -863,6 +870,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             writer.WriteBoolValue("clickAnalytics", ClickAnalytics);
             writer.WriteBoolValue("decompoundQuery", DecompoundQuery);
             writer.WriteCollectionOfPrimitiveValues<string>("disableExactOnAttributes", DisableExactOnAttributes);
+            writer.WriteBoolValue("disableNeuralSearch", DisableNeuralSearch);
             writer.WriteCollectionOfPrimitiveValues<string>("disableTypoToleranceOnAttributes", DisableTypoToleranceOnAttributes);
             writer.WriteObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CrawlerDistinct>("distinct", Distinct);
             writer.WriteBoolValue("enableABTest", EnableABTest);

@@ -51291,6 +51291,22 @@
           "not": { }
         }
       },
+      "SearchParamsDisableNeuralSearch": {
+        "type": "object",
+        "properties": {
+          "disableNeuralSearch": {
+            "type": "boolean",
+            "description": "Whether to disable NeuralSearch for this search.",
+            "default": false,
+            "x-categories": [
+              "Query strategy"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        }
+      },
       "SearchParamsObject": {
         "title": "Search parameters as object",
         "type": "object",
@@ -51303,6 +51319,9 @@
           },
           {
             "$ref": "#/components/schemas/SearchParamsAllowReRanking"
+          },
+          {
+            "$ref": "#/components/schemas/SearchParamsDisableNeuralSearch"
           }
         ],
         "description": "Each parameter value, including the `query` must not be larger than 512 bytes."
@@ -53775,6 +53794,9 @@
           },
           {
             "$ref": "#/components/schemas/SearchParamsAllowReRanking"
+          },
+          {
+            "$ref": "#/components/schemas/SearchParamsDisableNeuralSearch"
           }
         ]
       },
@@ -64972,6 +64994,14 @@
             "default": false,
             "x-categories": [
               "Personalization"
+            ]
+          },
+          "DisableNeuralSearch": {
+            "type": "boolean",
+            "description": "Whether to disable NeuralSearch for this search.",
+            "default": false,
+            "x-categories": [
+              "Query strategy"
             ]
           },
           "ProcessingTimeMs": {
