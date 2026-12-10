@@ -23,6 +23,8 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             else if (parseNode.GetChildNode("anchoring") is { } nullNodeAnchoring && nullNodeAnchoring.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Anchoring = null;
             if (parseNode.GetChildNode("context") is null) { _explicitNullValueContext = default!; _explicitNullProperties?.Remove("context"); }
             else if (parseNode.GetChildNode("context") is { } nullNodeContext && nullNodeContext.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Context = null;
+            if (parseNode.GetChildNode("excludeContexts") is null) { _explicitNullValueExcludeContexts = default!; _explicitNullProperties?.Remove("excludeContexts"); }
+            else if (parseNode.GetChildNode("excludeContexts") is { } nullNodeExcludeContexts && nullNodeExcludeContexts.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ExcludeContexts = null;
             if (parseNode.GetChildNode("filters") is null) { _explicitNullValueFilters = default!; _explicitNullProperties?.Remove("filters"); }
             else if (parseNode.GetChildNode("filters") is { } nullNodeFilters && nullNodeFilters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Filters = null;
             if (parseNode.GetChildNode("pattern") is null) { _explicitNullValuePattern = default!; _explicitNullProperties?.Remove("pattern"); }
@@ -46,6 +48,16 @@ namespace Soenneker.Algolia.OpenApiClient.Models
 #else
         public string Context { get => _explicitNullValueContext; set { _explicitNullValueContext = value; AdditionalData?.Remove("context"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("context"); else _explicitNullProperties?.Remove("context"); } }
         private string _explicitNullValueContext = default!;
+#endif
+        /// <summary>Rule contexts that stop the condition from matching.If the search&apos;s `ruleContexts` include one of these values, the condition doesn&apos;t match, even if `context` matches.Requires `context`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? ExcludeContexts { get => _explicitNullValueExcludeContexts; set { _explicitNullValueExcludeContexts = value; AdditionalData?.Remove("excludeContexts"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("excludeContexts"); else _explicitNullProperties?.Remove("excludeContexts"); } }
+        private List<string>? _explicitNullValueExcludeContexts = default!;
+#nullable restore
+#else
+        public List<string> ExcludeContexts { get => _explicitNullValueExcludeContexts; set { _explicitNullValueExcludeContexts = value; AdditionalData?.Remove("excludeContexts"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("excludeContexts"); else _explicitNullProperties?.Remove("excludeContexts"); } }
+        private List<string> _explicitNullValueExcludeContexts = default!;
 #endif
         /// <summary>Filters that trigger the rule.You can add filters using the syntax `facet:value` so that the rule is triggered, when the specific filter is selected.You can use `filters` on its own or combine it with the `pattern` parameter.You can&apos;t combine multiple filters with `OR` and you can&apos;t use numeric filters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -91,11 +103,12 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(5)
+            return new Dictionary<string, Action<IParseNode>>(6)
             {
                 { "alternatives", n => { Alternatives = n.GetBoolValue(); } },
                 { "anchoring", n => { var parsed = n.GetEnumValue<global::Soenneker.Algolia.OpenApiClient.Models.SearchAnchoring>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueAnchoring = default; _explicitNullProperties?.Remove("anchoring"); AdditionalData["anchoring"] = unknown; } else { Anchoring = parsed; AdditionalData.Remove("anchoring"); } } },
                 { "context", n => { Context = n.GetStringValue(); } },
+                { "excludeContexts", n => { ExcludeContexts = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "filters", n => { Filters = n.GetStringValue(); } },
                 { "pattern", n => { Pattern = n.GetStringValue(); } },
             };
@@ -110,6 +123,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             writer.WriteBoolValue("alternatives", Alternatives);
             writer.WriteEnumValue<global::Soenneker.Algolia.OpenApiClient.Models.SearchAnchoring>("anchoring", Anchoring);
             writer.WriteStringValue("context", Context);
+            writer.WriteCollectionOfPrimitiveValues<string>("excludeContexts", ExcludeContexts);
             writer.WriteStringValue("filters", Filters);
             writer.WriteStringValue("pattern", Pattern);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);

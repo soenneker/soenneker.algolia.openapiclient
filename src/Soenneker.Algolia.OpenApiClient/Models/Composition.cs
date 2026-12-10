@@ -51,6 +51,14 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         public string Description { get => _explicitNullValueDescription; set { _explicitNullValueDescription = value; AdditionalData?.Remove("description"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("description"); else _explicitNullProperties?.Remove("description"); } }
         private string _explicitNullValueDescription = default!;
 #endif
+        /// <summary>Read-only information computed from the composition definition. Returned when retrieving or listing compositions, and ignored in write requests.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Algolia.OpenApiClient.Models.CompositionMetadata? Metadata { get; private set; }
+#nullable restore
+#else
+        public global::Soenneker.Algolia.OpenApiClient.Models.CompositionMetadata Metadata { get; private set; }
+#endif
         /// <summary>Composition name.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -104,10 +112,11 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(5)
+            return new Dictionary<string, Action<IParseNode>>(6)
             {
                 { "behavior", n => { Behavior = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CompositionBehavior>(global::Soenneker.Algolia.OpenApiClient.Models.CompositionBehavior.CreateFromDiscriminatorValue); } },
                 { "description", n => { Description = n.GetStringValue(); } },
+                { "_metadata", n => { Metadata = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CompositionMetadata>(global::Soenneker.Algolia.OpenApiClient.Models.CompositionMetadata.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "objectID", n => { ObjectID = n.GetStringValue(); } },
                 { "sortingStrategy", n => { SortingStrategy = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CompositionSortingStrategyProperty>(global::Soenneker.Algolia.OpenApiClient.Models.CompositionSortingStrategyProperty.CreateFromDiscriminatorValue); } },

@@ -2280,6 +2280,10 @@
             "items": {
               "$ref": "#/components/schemas/CompositionRunAppliedRules"
             }
+          },
+          "nbInnerQueries": {
+            "type": "integer",
+            "description": "Number of inner queries from the composition run that contributed to billing.\nIt is not the direct amount of search requests billed but is used to calculate that value.\n"
           }
         },
         "example": {
@@ -2288,7 +2292,8 @@
             {
               "objectID": "cr-1765458959657"
             }
-          ]
+          ],
+          "nbInnerQueries": 2
         }
       },
       "CompositionsSearchResponse": {
@@ -5165,6 +5170,19 @@
         "additionalProperties": false,
         "description": "An object containing either an \u0060injection\u0060 or \u0060multifeed\u0060 behavior schema, but not both."
       },
+      "CompositionMetadata": {
+        "type": "object",
+        "properties": {
+          "nbInnerQueries": {
+            "type": "integer",
+            "description": "Number of inner queries required to build the final result for the composition. The actual value at run time may differ \nafter rules are applied and other parameters are taken into account.\n",
+            "example": 2
+          }
+        },
+        "additionalProperties": false,
+        "description": "Read-only information computed from the composition definition. Returned when retrieving or listing compositions, and ignored in write requests.",
+        "readOnly": true
+      },
       "Composition": {
         "required": [
           "objectID",
@@ -5193,6 +5211,9 @@
           },
           "sortingStrategy": {
             "$ref": "#/components/schemas/CompositionSortingStrategy"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/CompositionMetadata"
           }
         },
         "additionalProperties": false
@@ -7571,6 +7592,11 @@
         "Price (asc)": "products-low-to-high",
         "Price (desc)": "products-high-to-low"
       }
+    },
+    "NbInnerQueries": {
+      "type": "integer",
+      "description": "Number of inner queries required to build the final result for the composition. The actual value at run time may differ \nafter rules are applied and other parameters are taken into account.\n",
+      "example": 2
     },
     "TaskId": {
       "type": "integer",

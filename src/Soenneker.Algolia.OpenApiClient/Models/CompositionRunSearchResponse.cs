@@ -19,6 +19,8 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("appliedRules") is null) { _explicitNullValueAppliedRules = default!; _explicitNullProperties?.Remove("appliedRules"); }
             else if (parseNode.GetChildNode("appliedRules") is { } nullNodeAppliedRules && nullNodeAppliedRules.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AppliedRules = null;
+            if (parseNode.GetChildNode("nbInnerQueries") is null) { _explicitNullValueNbInnerQueries = default!; _explicitNullProperties?.Remove("nbInnerQueries"); }
+            else if (parseNode.GetChildNode("nbInnerQueries") is { } nullNodeNbInnerQueries && nullNodeNbInnerQueries.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) NbInnerQueries = null;
             if (parseNode.GetChildNode("objectID") is null) { _explicitNullValueObjectID = default!; _explicitNullProperties?.Remove("objectID"); }
             else if (parseNode.GetChildNode("objectID") is { } nullNodeObjectID && nullNodeObjectID.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ObjectID = null;
         }
@@ -35,6 +37,9 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         public List<global::Soenneker.Algolia.OpenApiClient.Models.CompositionRunAppliedRules> AppliedRules { get => _explicitNullValueAppliedRules; set { _explicitNullValueAppliedRules = value; AdditionalData?.Remove("appliedRules"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("appliedRules"); else _explicitNullProperties?.Remove("appliedRules"); } }
         private List<global::Soenneker.Algolia.OpenApiClient.Models.CompositionRunAppliedRules> _explicitNullValueAppliedRules = default!;
 #endif
+        /// <summary>Number of inner queries from the composition run that contributed to billing.It is not the direct amount of search requests billed but is used to calculate that value.</summary>
+        public int? NbInnerQueries { get => _explicitNullValueNbInnerQueries; set { _explicitNullValueNbInnerQueries = value; AdditionalData?.Remove("nbInnerQueries"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("nbInnerQueries"); else _explicitNullProperties?.Remove("nbInnerQueries"); } }
+        private int? _explicitNullValueNbInnerQueries = default!;
         /// <summary>The objectID of the composition which generated this result set.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -71,6 +76,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "appliedRules", n => { AppliedRules = n.GetCollectionOfObjectValues<global::Soenneker.Algolia.OpenApiClient.Models.CompositionRunAppliedRules>(global::Soenneker.Algolia.OpenApiClient.Models.CompositionRunAppliedRules.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "nbInnerQueries", n => { NbInnerQueries = n.GetIntValue(); } },
                 { "objectID", n => { ObjectID = n.GetStringValue(); } },
             };
         }
@@ -82,6 +88,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Soenneker.Algolia.OpenApiClient.Models.CompositionRunAppliedRules>("appliedRules", AppliedRules);
+            writer.WriteIntValue("nbInnerQueries", NbInnerQueries);
             writer.WriteStringValue("objectID", ObjectID);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

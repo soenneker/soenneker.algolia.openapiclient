@@ -9526,6 +9526,18 @@
             "type": "string",
             "description": "Filters that trigger the rule.\n\nYou can add filters using the syntax \u0060facet:value\u0060 so that the rule is triggered, when the specific filter is selected.\nYou can use \u0060filters\u0060 on its own or combine it with the \u0060pattern\u0060 parameter.\nYou can\u0027t combine multiple filters with \u0060OR\u0060 and you can\u0027t use numeric filters.\n",
             "example": "genre:comedy"
+          },
+          "excludeContexts": {
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "pattern": "[A-Za-z0-9_-]\u002B",
+              "type": "string"
+            },
+            "description": "Rule contexts that stop the condition from matching.\n\nIf the search\u0027s \u0060ruleContexts\u0060 include one of these values, the condition doesn\u0027t match, even if \u0060context\u0060 matches.\nRequires \u0060context\u0060.\n",
+            "example": [
+              "womens_sale"
+            ]
           }
         },
         "additionalProperties": false
