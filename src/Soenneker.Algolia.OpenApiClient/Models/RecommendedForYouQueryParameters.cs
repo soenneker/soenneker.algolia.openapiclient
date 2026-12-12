@@ -26,12 +26,18 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             else if (parseNode.GetChildNode("attributesToRetrieve") is { } nullNodeAttributesToRetrieve && nullNodeAttributesToRetrieve.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AttributesToRetrieve = null;
             if (parseNode.GetChildNode("clickAnalytics") is null) { _explicitNullValueClickAnalytics = default!; _explicitNullProperties?.Remove("clickAnalytics"); }
             else if (parseNode.GetChildNode("clickAnalytics") is { } nullNodeClickAnalytics && nullNodeClickAnalytics.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ClickAnalytics = null;
+            if (parseNode.GetChildNode("enableRules") is null) { _explicitNullValueEnableRules = default!; _explicitNullProperties?.Remove("enableRules"); }
+            else if (parseNode.GetChildNode("enableRules") is { } nullNodeEnableRules && nullNodeEnableRules.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnableRules = null;
             if (parseNode.GetChildNode("facetFilters") is null) { _explicitNullValueFacetFilters = default!; _explicitNullProperties?.Remove("facetFilters"); }
             else if (parseNode.GetChildNode("facetFilters") is { } nullNodeFacetFilters && nullNodeFacetFilters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) FacetFilters = null;
             if (parseNode.GetChildNode("filters") is null) { _explicitNullValueFilters = default!; _explicitNullProperties?.Remove("filters"); }
             else if (parseNode.GetChildNode("filters") is { } nullNodeFilters && nullNodeFilters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Filters = null;
+            if (parseNode.GetChildNode("getRankingInfo") is null) { _explicitNullValueGetRankingInfo = default!; _explicitNullProperties?.Remove("getRankingInfo"); }
+            else if (parseNode.GetChildNode("getRankingInfo") is { } nullNodeGetRankingInfo && nullNodeGetRankingInfo.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GetRankingInfo = null;
             if (parseNode.GetChildNode("numericFilters") is null) { _explicitNullValueNumericFilters = default!; _explicitNullProperties?.Remove("numericFilters"); }
             else if (parseNode.GetChildNode("numericFilters") is { } nullNodeNumericFilters && nullNodeNumericFilters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) NumericFilters = null;
+            if (parseNode.GetChildNode("ruleContexts") is null) { _explicitNullValueRuleContexts = default!; _explicitNullProperties?.Remove("ruleContexts"); }
+            else if (parseNode.GetChildNode("ruleContexts") is { } nullNodeRuleContexts && nullNodeRuleContexts.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RuleContexts = null;
             if (parseNode.GetChildNode("tagFilters") is null) { _explicitNullValueTagFilters = default!; _explicitNullProperties?.Remove("tagFilters"); }
             else if (parseNode.GetChildNode("tagFilters") is { } nullNodeTagFilters && nullNodeTagFilters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) TagFilters = null;
             if (parseNode.GetChildNode("userToken") is null) { _explicitNullValueUserToken = default!; _explicitNullProperties?.Remove("userToken"); }
@@ -66,6 +72,9 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         /// <summary>Whether to include a `queryID` attribute in the response.The query ID is a unique identifier for a search query and is required for tracking [click and conversion events](https://www.algolia.com/doc/guides/sending-events/getting-started).</summary>
         public bool? ClickAnalytics { get => _explicitNullValueClickAnalytics; set { _explicitNullValueClickAnalytics = value; AdditionalData?.Remove("clickAnalytics"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("clickAnalytics"); else _explicitNullProperties?.Remove("clickAnalytics"); } }
         private bool? _explicitNullValueClickAnalytics = default!;
+        /// <summary>Whether to enable rules.</summary>
+        public bool? EnableRules { get => _explicitNullValueEnableRules; set { _explicitNullValueEnableRules = value; AdditionalData?.Remove("enableRules"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("enableRules"); else _explicitNullProperties?.Remove("enableRules"); } }
+        private bool? _explicitNullValueEnableRules = default!;
         /// <summary>Filter the search by facet values, so that only records with the same facet values are retrieved.**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**- `[filter1, filter2]` is interpreted as `filter1 AND filter2`.- `[[filter1, filter2], filter3]` is interpreted as `filter1 OR filter2 AND filter3`.- `facet:-value` is interpreted as `NOT facet:value`.While it&apos;s best to avoid attributes that start with a `-`, you can still filter them by escaping with a backslash:`facet:\-value`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -86,6 +95,9 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         public string Filters { get => _explicitNullValueFilters; set { _explicitNullValueFilters = value; AdditionalData?.Remove("filters"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("filters"); else _explicitNullProperties?.Remove("filters"); } }
         private string _explicitNullValueFilters = default!;
 #endif
+        /// <summary>Whether the search response should include detailed ranking information.</summary>
+        public bool? GetRankingInfo { get => _explicitNullValueGetRankingInfo; set { _explicitNullValueGetRankingInfo = value; AdditionalData?.Remove("getRankingInfo"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("getRankingInfo"); else _explicitNullProperties?.Remove("getRankingInfo"); } }
+        private bool? _explicitNullValueGetRankingInfo = default!;
         /// <summary>Filter by numeric facets.**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**You can use numeric comparison operators: `&lt;`, `&lt;=`, `=`, `!=`, `&gt;`, `&gt;=`.Comparisons are precise up to 3 decimals.You can also provide ranges: `facet:&lt;lower&gt; TO &lt;upper&gt;`. The range includes the lower and upper boundaries.The same combination rules apply as for `facetFilters`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -95,6 +107,16 @@ namespace Soenneker.Algolia.OpenApiClient.Models
 #else
         public global::Soenneker.Algolia.OpenApiClient.Models.RecommendNumericFilters NumericFilters { get => _explicitNullValueNumericFilters; set { _explicitNullValueNumericFilters = value; AdditionalData?.Remove("numericFilters"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("numericFilters"); else _explicitNullProperties?.Remove("numericFilters"); } }
         private global::Soenneker.Algolia.OpenApiClient.Models.RecommendNumericFilters _explicitNullValueNumericFilters = default!;
+#endif
+        /// <summary>Assigns a rule context to the search query.[Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? RuleContexts { get => _explicitNullValueRuleContexts; set { _explicitNullValueRuleContexts = value; AdditionalData?.Remove("ruleContexts"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ruleContexts"); else _explicitNullProperties?.Remove("ruleContexts"); } }
+        private List<string>? _explicitNullValueRuleContexts = default!;
+#nullable restore
+#else
+        public List<string> RuleContexts { get => _explicitNullValueRuleContexts; set { _explicitNullValueRuleContexts = value; AdditionalData?.Remove("ruleContexts"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ruleContexts"); else _explicitNullProperties?.Remove("ruleContexts"); } }
+        private List<string> _explicitNullValueRuleContexts = default!;
 #endif
         /// <summary>Filter the search by values of the special `_tags` attribute.**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**Different from regular facets, `_tags` can only be used for filtering (including or excluding records).You won&apos;t get a facet count.The same combination and escaping rules apply as for `facetFilters`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -124,6 +146,8 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             AdditionalData = new Dictionary<string, object>();
             Analytics = true;
             ClickAnalytics = false;
+            EnableRules = true;
+            GetRankingInfo = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -141,15 +165,18 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(9)
+            return new Dictionary<string, Action<IParseNode>>(12)
             {
                 { "analytics", n => { Analytics = n.GetBoolValue(); } },
                 { "analyticsTags", n => { AnalyticsTags = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "attributesToRetrieve", n => { AttributesToRetrieve = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "clickAnalytics", n => { ClickAnalytics = n.GetBoolValue(); } },
+                { "enableRules", n => { EnableRules = n.GetBoolValue(); } },
                 { "facetFilters", n => { FacetFilters = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.RecommendFacetFilters>(global::Soenneker.Algolia.OpenApiClient.Models.RecommendFacetFilters.CreateFromDiscriminatorValue); } },
                 { "filters", n => { Filters = n.GetStringValue(); } },
+                { "getRankingInfo", n => { GetRankingInfo = n.GetBoolValue(); } },
                 { "numericFilters", n => { NumericFilters = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.RecommendNumericFilters>(global::Soenneker.Algolia.OpenApiClient.Models.RecommendNumericFilters.CreateFromDiscriminatorValue); } },
+                { "ruleContexts", n => { RuleContexts = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "tagFilters", n => { TagFilters = n.GetObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.TagFilters>(global::Soenneker.Algolia.OpenApiClient.Models.TagFilters.CreateFromDiscriminatorValue); } },
                 { "userToken", n => { UserToken = n.GetStringValue(); } },
             };
@@ -165,9 +192,12 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             writer.WriteCollectionOfPrimitiveValues<string>("analyticsTags", AnalyticsTags);
             writer.WriteCollectionOfPrimitiveValues<string>("attributesToRetrieve", AttributesToRetrieve);
             writer.WriteBoolValue("clickAnalytics", ClickAnalytics);
+            writer.WriteBoolValue("enableRules", EnableRules);
             writer.WriteObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.RecommendFacetFilters>("facetFilters", FacetFilters);
             writer.WriteStringValue("filters", Filters);
+            writer.WriteBoolValue("getRankingInfo", GetRankingInfo);
             writer.WriteObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.RecommendNumericFilters>("numericFilters", NumericFilters);
+            writer.WriteCollectionOfPrimitiveValues<string>("ruleContexts", RuleContexts);
             writer.WriteObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.TagFilters>("tagFilters", TagFilters);
             writer.WriteStringValue("userToken", UserToken);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
