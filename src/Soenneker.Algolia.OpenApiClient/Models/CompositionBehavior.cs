@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.Algolia.OpenApiClient.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Soenneker.Algolia.OpenApiClient.Models.CompositionInjectionBehavior"/>, <see cref="global::Soenneker.Algolia.OpenApiClient.Models.CompositionMultifeedBehavior"/>
+    /// Composed type wrapper for classes <see cref="global::Soenneker.Algolia.OpenApiClient.Models.CompositionInjectionBehavior"/>, <see cref="global::Soenneker.Algolia.OpenApiClient.Models.CompositionMultifeedBehavior"/>, <see cref="global::Soenneker.Algolia.OpenApiClient.Models.CompositionPassthroughBehavior"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CompositionBehavior : IComposedTypeWrapper, IParsable
@@ -34,6 +34,14 @@ namespace Soenneker.Algolia.OpenApiClient.Models
 #else
         public global::Soenneker.Algolia.OpenApiClient.Models.CompositionMultifeedBehavior CompositionMultifeedBehavior { get; set; }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Soenneker.Algolia.OpenApiClient.Models.CompositionPassthroughBehavior"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Algolia.OpenApiClient.Models.CompositionPassthroughBehavior? CompositionPassthroughBehavior { get; set; }
+#nullable restore
+#else
+        public global::Soenneker.Algolia.OpenApiClient.Models.CompositionPassthroughBehavior CompositionPassthroughBehavior { get; set; }
+#endif
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -52,18 +60,25 @@ namespace Soenneker.Algolia.OpenApiClient.Models
             {
                 
             }
+            else if("CompositionPassthroughBehavior".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                
+            }
             
             var unionPayload = parseNode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue);
-            var unionBranchMatches = unionPayload is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject ? new bool?[] { global::Soenneker.OpenApi.Generated.OpenApiUnionMatchers.MatchSchema1227(unionPayload), global::Soenneker.OpenApi.Generated.OpenApiUnionMatchers.MatchSchema1237(unionPayload) } : null;
+            var unionBranchMatches = unionPayload is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject ? new bool?[] { global::Soenneker.OpenApi.Generated.OpenApiUnionMatchers.MatchSchema1235(unionPayload), global::Soenneker.OpenApi.Generated.OpenApiUnionMatchers.MatchSchema1245(unionPayload), global::Soenneker.OpenApi.Generated.OpenApiUnionMatchers.MatchSchema1250(unionPayload) } : null;
             bool? matchesUnionBranch0 = unionPayload is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject ? unionBranchMatches![0] : (bool?)false;
             bool? matchesUnionBranch1 = unionPayload is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject ? unionBranchMatches![1] : (bool?)false;
+            bool? matchesUnionBranch2 = unionPayload is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject ? unionBranchMatches![2] : (bool?)false;
             int matchingUnionBranches = 0;
             if (matchesUnionBranch0 != false) matchingUnionBranches++;
             if (matchesUnionBranch1 != false) matchingUnionBranches++;
-            bool noSelectedUnionBranch = result.CompositionInjectionBehavior == null && result.CompositionMultifeedBehavior == null;
+            if (matchesUnionBranch2 != false) matchingUnionBranches++;
+            bool noSelectedUnionBranch = result.CompositionInjectionBehavior == null && result.CompositionMultifeedBehavior == null && result.CompositionPassthroughBehavior == null;
             if (noSelectedUnionBranch && matchesUnionBranch0 == true && matchingUnionBranches == 1) result.CompositionInjectionBehavior = global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Algolia.OpenApiClient.Models.CompositionInjectionBehavior(), parseNode);
             if (noSelectedUnionBranch && matchesUnionBranch1 == true && matchingUnionBranches == 1) result.CompositionMultifeedBehavior = global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Algolia.OpenApiClient.Models.CompositionMultifeedBehavior(), parseNode);
-            if (result.CompositionInjectionBehavior == null && result.CompositionMultifeedBehavior == null) result.UnrecognizedValue = unionPayload;
+            if (noSelectedUnionBranch && matchesUnionBranch2 == true && matchingUnionBranches == 1) result.CompositionPassthroughBehavior = global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Algolia.OpenApiClient.Models.CompositionPassthroughBehavior(), parseNode);
+            if (result.CompositionInjectionBehavior == null && result.CompositionMultifeedBehavior == null && result.CompositionPassthroughBehavior == null) result.UnrecognizedValue = unionPayload;
 return result;
         }
         /// <summary>
@@ -82,6 +97,10 @@ return result;
             {
                 return CompositionMultifeedBehavior.GetFieldDeserializers();
             }
+            else if(CompositionPassthroughBehavior != null)
+            {
+                return CompositionPassthroughBehavior.GetFieldDeserializers();
+            }
             return new Dictionary<string, Action<IParseNode>>();
         }
         /// <summary>
@@ -91,12 +110,14 @@ return result;
         public virtual void Serialize(ISerializationWriter writer)
         {
             if (global::System.Object.ReferenceEquals(writer, null)) throw new global::System.ArgumentNullException(nameof(writer));
-            if (CompositionInjectionBehavior == null && CompositionMultifeedBehavior == null) { if (UnrecognizedValue is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject rawObject) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData, rawObject)); else if (UnrecognizedValue != null) writer.WriteObjectValue(null, UnrecognizedValue); else if (AdditionalData.Count > 0) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData)); else writer.WriteNullValue(null); return; }
+            if (CompositionInjectionBehavior == null && CompositionMultifeedBehavior == null && CompositionPassthroughBehavior == null) { if (UnrecognizedValue is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject rawObject) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData, rawObject)); else if (UnrecognizedValue != null) writer.WriteObjectValue(null, UnrecognizedValue); else if (AdditionalData.Count > 0) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData)); else writer.WriteNullValue(null); return; }
             int selectedUnionBranches = 0;
             if (CompositionInjectionBehavior != null) selectedUnionBranches++;
             if (CompositionMultifeedBehavior != null) selectedUnionBranches++;
+            if (CompositionPassthroughBehavior != null) selectedUnionBranches++;
             if (CompositionInjectionBehavior != null && selectedUnionBranches == 1) { if (CompositionInjectionBehavior is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder selectedData) foreach (var entry in AdditionalData) selectedData.AdditionalData[entry.Key] = entry.Value; writer.WriteObjectValue(null, CompositionInjectionBehavior); return; }
             if (CompositionMultifeedBehavior != null && selectedUnionBranches == 1) { if (CompositionMultifeedBehavior is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder selectedData) foreach (var entry in AdditionalData) selectedData.AdditionalData[entry.Key] = entry.Value; writer.WriteObjectValue(null, CompositionMultifeedBehavior); return; }
+            if (CompositionPassthroughBehavior != null && selectedUnionBranches == 1) { if (CompositionPassthroughBehavior is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder selectedData) foreach (var entry in AdditionalData) selectedData.AdditionalData[entry.Key] = entry.Value; writer.WriteObjectValue(null, CompositionPassthroughBehavior); return; }
 
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             if(CompositionInjectionBehavior != null)
@@ -108,6 +129,11 @@ return result;
             {
                 if (CompositionMultifeedBehavior is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder unionData) foreach (var entry in AdditionalData) unionData.AdditionalData[entry.Key] = entry.Value;
                 writer.WriteObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CompositionMultifeedBehavior>(null, CompositionMultifeedBehavior);
+            }
+            else if(CompositionPassthroughBehavior != null)
+            {
+                if (CompositionPassthroughBehavior is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder unionData) foreach (var entry in AdditionalData) unionData.AdditionalData[entry.Key] = entry.Value;
+                writer.WriteObjectValue<global::Soenneker.Algolia.OpenApiClient.Models.CompositionPassthroughBehavior>(null, CompositionPassthroughBehavior);
             }
         }
     }

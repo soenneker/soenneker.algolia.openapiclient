@@ -1123,13 +1123,13 @@
         },
         "additionalProperties": false,
         "description": "Search parameters to add to the test variant.\nOnly use this parameter if the two variants use the same index.\n",
+        "x-discriminator-fields": [
+          "customSearchParameters"
+        ],
         "example": {
           "typoTolerance": false,
           "synonyms": false
-        },
-        "x-discriminator-fields": [
-          "customSearchParameters"
-        ]
+        }
       },
       "AbTestsVariantSearchParams": {
         "type": "object",

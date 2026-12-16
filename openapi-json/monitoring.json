@@ -795,8 +795,8 @@
             "type": "boolean",
             "description": "Included to support legacy applications.\nUse \u0060is_replica\u0060 instead.\n",
             "default": false,
-            "example": false,
-            "deprecated": true
+            "deprecated": true,
+            "example": false
           },
           "is_replica": {
             "type": "boolean",

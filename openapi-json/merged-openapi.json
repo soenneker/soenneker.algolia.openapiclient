@@ -28020,6 +28020,13 @@
           }
         ],
         "description": "Filter the search by facet values, so that only records with the same facet values are retrieved.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\n- `[filter1, filter2]` is interpreted as `filter1 AND filter2`.\n- `[[filter1, filter2], filter3]` is interpreted as `filter1 OR filter2 AND filter3`.\n- `facet:-value` is interpreted as `NOT facet:value`.\n\nWhile it's best to avoid attributes that start with a `-`, you can still filter them by escaping with a backslash:\n`facet:\\-value`.\n",
+        "example": [
+          [
+            "category:Book",
+            "category:-Movie"
+          ],
+          "author:John Doe"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -28452,6 +28459,13 @@
           }
         ],
         "description": "Filter by numeric facets.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\nYou can use numeric comparison operators: `<`, `<=`, `=`, `!=`, `>`, `>=`.\nComparisons are precise up to 3 decimals.\nYou can also provide ranges: `facet:<lower> TO <upper>`. The range includes the lower and upper boundaries.\nThe same combination rules apply as for `facetFilters`.\n",
+        "example": [
+          [
+            "inStock = 1",
+            "deliveryDate < 1441755506"
+          ],
+          "price < 1000"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -28469,6 +28483,10 @@
           }
         ],
         "description": "Filters to promote or demote records in the search results.\n\nOptional filters work like facet filters, but they don't exclude records from the search results.\nRecords that match the optional filter rank before records that don't match.\nIf you're using a negative filter `facet:-value`, matching records rank after records that don't match.\n\n- Optional filters are applied _after_ sort-by attributes.\n- Optional filters are applied _before_ custom ranking attributes (in the default [ranking](https://www.algolia.com/doc/guides/managing-results/relevance-overview/in-depth/ranking-criteria)).\n- Optional filters don't work with numeric attributes.\n- On virtual replicas, optional filters are applied _after_ the replica's [relevant sort](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/relevant-sort).\n",
+        "example": [
+          "category:Book",
+          "author:John Doe"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -29852,6 +29870,59 @@
           }
         }
       },
+      "PassthroughResult": {
+        "required": [
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "feedID": {
+            "type": "string",
+            "description": "The ID of the feed.",
+            "example": "products-feed"
+          },
+          "payload": {
+            "description": "Unmodified JSON response body returned by the external provider.\n\nThe value can be any valid JSON, including an object, an array, a scalar, or `null`.\n",
+            "example": {
+              "banners": [
+                {
+                  "banner-id": "boots-123",
+                  "name": "Waterproof winter boots"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        },
+        "description": "Result from a passthrough behavior, returned exactly under the `payload` field.",
+        "example": {
+          "feedID": "banner-feed",
+          "payload": {
+            "banners": [
+              {
+                "banner-id": "boots-123",
+                "name": "Waterproof winter boots"
+              }
+            ]
+          }
+        },
+        "x-discriminator-fields": [
+          "payload"
+        ]
+      },
+      "FeedResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SearchResultsItem"
+          },
+          {
+            "$ref": "#/components/schemas/PassthroughResult"
+          }
+        ],
+        "description": "Search result set from an injection feed or unmodified JSON payload from a passthrough feed."
+      },
       "ProcessingError": {
         "required": [
           "message"
@@ -29876,9 +29947,9 @@
           "results": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SearchResultsItem"
+              "$ref": "#/components/schemas/FeedResult"
             },
-            "description": "Search results."
+            "description": "Search result sets or provider payloads, in feed order."
           },
           "errors": {
             "type": "array",
@@ -30468,6 +30539,10 @@
           }
         ],
         "description": "Treat singular, plurals, and other forms of declensions as equivalent.\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -30901,6 +30976,10 @@
           }
         ],
         "description": "Removes stop words from the search query.\n\nStop words are common words like articles, conjunctions, prepositions, or pronouns that have little or no meaning on their own.\nIn English, \"the\", \"a\", or \"and\" are stop words.\n\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -31500,6 +31579,41 @@
           "recommend"
         ]
       },
+      "BaseExternalProviderIndex": {
+        "required": [
+          "index"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "description": "Algolia index used to fetch the records.",
+            "example": "Products"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        }
+      },
+      "BaseExternalProviderConfiguration": {
+        "required": [
+          "configurationID"
+        ],
+        "type": "object",
+        "properties": {
+          "configurationID": {
+            "type": "string",
+            "description": "Identifier of the external provider configuration.",
+            "example": "my-rmn-connection"
+          },
+          "configurationParams": {
+            "$ref": "#/components/schemas/BaseExternalProviderConfigurationConfigurationParamsProperty"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        }
+      },
       "ExternalProviderOrdering": {
         "enum": [
           "algoliaDefined",
@@ -31522,30 +31636,30 @@
           ]
         }
       },
-      "BaseExternalProviderSource": {
-        "required": [
-          "index",
-          "configurationID"
-        ],
+      "BaseExternalProviderOrdering": {
         "type": "object",
         "properties": {
-          "index": {
-            "type": "string",
-            "description": "Algolia index used to fetch the records.",
-            "example": "Products"
-          },
-          "configurationID": {
-            "type": "string",
-            "description": "Identifier of the external provider configuration.",
-            "example": "my-rmn-connection"
-          },
-          "configurationParams": {
-            "$ref": "#/components/schemas/BaseExternalProviderSourceConfigurationParamsProperty"
-          },
           "ordering": {
             "$ref": "#/components/schemas/ExternalProviderOrdering"
           }
         },
+        "additionalProperties": {
+          "not": { }
+        }
+      },
+      "BaseExternalProviderSource": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseExternalProviderIndex"
+          },
+          {
+            "$ref": "#/components/schemas/BaseExternalProviderConfiguration"
+          },
+          {
+            "$ref": "#/components/schemas/BaseExternalProviderOrdering"
+          }
+        ],
         "additionalProperties": {
           "not": { }
         }
@@ -31912,10 +32026,111 @@
         },
         "description": "Feed formatted as an injection."
       },
-      "BehaviourFeedId": {
+      "PassthroughExternalProvider": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseExternalProviderConfiguration"
+          },
+          {
+            "$ref": "#/components/schemas/PassthroughExternalProviderAllOf2"
+          }
+        ],
+        "additionalProperties": {
+          "not": { }
+        },
+        "description": "Configuration of the external provider used by this behavior.\n\nSet `configurationID` to the ID of an existing external provider configuration, which defines how to send the request to the provider.\n\nUse `configurationParams` to supply values for the provider configuration's default placeholders.\n"
+      },
+      "PassthroughExternalProviderSource": {
+        "required": [
+          "externalProvider"
+        ],
+        "type": "object",
+        "properties": {
+          "externalProvider": {
+            "$ref": "#/components/schemas/PassthroughExternalProvider"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        },
+        "description": "External provider source for a passthrough behavior.",
+        "example": {
+          "externalProvider": {
+            "configurationID": "my-banner-provider-id"
+          }
+        },
+        "x-discriminator-fields": [
+          "externalProvider"
+        ]
+      },
+      "PassthroughSource": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PassthroughExternalProviderSource"
+          }
+        ],
+        "description": "The source used to retrieve the passthrough payload."
+      },
+      "Passthrough": {
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/PassthroughSource"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        },
+        "description": "Behavior that returns an external provider's JSON response without any transformation.\n\nUse this behavior to include external content, such as product banners, in a Composition response. The provider's JSON response body is returned unchanged in `payload`.\n",
+        "example": {
+          "source": {
+            "externalProvider": {
+              "configurationID": "my-banner-provider-id",
+              "configurationParams": {
+                "campaign_id": "winter-sale"
+              },
+              "params": {
+                "hitsPerPage": 5
+              }
+            }
+          }
+        }
+      },
+      "FeedPassthrough": {
+        "required": [
+          "passthrough"
+        ],
+        "type": "object",
+        "properties": {
+          "passthrough": {
+            "$ref": "#/components/schemas/Passthrough"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        },
+        "description": "Passthrough feed in a multifeed Composition.\n\nConfigure this feed under a key such as `banner-feed` in the multifeed `feeds` object. The result includes this key as `feedID` alongside the provider's `payload`.\n",
+        "example": {
+          "passthrough": {
+            "source": {
+              "externalProvider": {
+                "configurationID": "my-third-party-system-id"
+              }
+            }
+          }
+        }
+      },
+      "InnerFeedId": {
         "oneOf": [
           {
             "$ref": "#/components/schemas/FeedInjection"
+          },
+          {
+            "$ref": "#/components/schemas/FeedPassthrough"
           }
         ]
       },
@@ -31978,11 +32193,21 @@
                   }
                 }
               }
+            },
+            "banner-feed": {
+              "passthrough": {
+                "source": {
+                  "externalProvider": {
+                    "configurationID": "my-banner-provider-id"
+                  }
+                }
+              }
             }
           },
           "feedsOrder": [
             "products-feed",
-            "articles-feed"
+            "articles-feed",
+            "banner-feed"
           ]
         }
       },
@@ -32001,6 +32226,33 @@
         },
         "description": "An object containing a `multifeed` behavior."
       },
+      "CompositionPassthroughBehavior": {
+        "required": [
+          "passthrough"
+        ],
+        "type": "object",
+        "properties": {
+          "passthrough": {
+            "$ref": "#/components/schemas/Passthrough"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        },
+        "description": "Standalone Composition behavior that returns an external provider's JSON response.\n\nUse this behavior when the Composition only needs to return provider content. To combine provider content with other feeds, configure a passthrough feed in a multifeed behavior instead.\n",
+        "example": {
+          "passthrough": {
+            "source": {
+              "externalProvider": {
+                "configurationID": "my-banner-provider-id"
+              }
+            }
+          }
+        },
+        "x-discriminator-fields": [
+          "passthrough"
+        ]
+      },
       "CompositionBehavior": {
         "oneOf": [
           {
@@ -32008,12 +32260,12 @@
           },
           {
             "$ref": "#/components/schemas/CompositionMultifeedBehavior"
+          },
+          {
+            "$ref": "#/components/schemas/CompositionPassthroughBehavior"
           }
         ],
-        "additionalProperties": {
-          "not": { }
-        },
-        "description": "An object containing either an `injection` or `multifeed` behavior schema, but not both."
+        "description": "An object containing exactly one `injection`, `multifeed`, or `passthrough` behavior schema."
       },
       "CompositionMetadata": {
         "type": "object",
@@ -32523,6 +32775,17 @@
         "properties": {
           "params": {
             "$ref": "#/components/schemas/BaseInjectionQueryParameters"
+          }
+        },
+        "additionalProperties": {
+          "not": { }
+        }
+      },
+      "PassthroughExternalProviderAllOf2": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "$ref": "#/components/schemas/MainInjectionQueryParameters"
           }
         },
         "additionalProperties": {
@@ -33158,7 +33421,7 @@
           "$ref": "#/components/schemas/ResultsCompositionInfoResponse"
         }
       },
-      "BaseExternalProviderSourceConfigurationParamsProperty": {
+      "BaseExternalProviderConfigurationConfigurationParamsProperty": {
         "type": "object",
         "description": "Default values for the configuration placeholders that are not reserved Composition placeholders.",
         "example": {
@@ -33169,9 +33432,9 @@
       "MultifeedFeedsProperty": {
         "type": "object",
         "additionalProperties": {
-          "$ref": "#/components/schemas/BehaviourFeedId"
+          "$ref": "#/components/schemas/InnerFeedId"
         },
-        "description": "A key-value store of Feed ID to Feed. Currently, the only supported Feed type is an Injection."
+        "description": "A mapping of feed IDs to injection or passthrough feeds."
       },
       "CompositionSortingStrategy": {
         "type": "object",
@@ -34546,6 +34809,10 @@
           }
         ],
         "description": "Treat singular, plurals, and other forms of declensions as equivalent.\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -34915,6 +35182,10 @@
           }
         ],
         "description": "Removes stop words from the search query.\n\nStop words are common words like articles, conjunctions, prepositions, or pronouns that have little or no meaning on their own.\nIn English, \"the\", \"a\", or \"and\" are stop words.\n\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -36025,9 +36296,7 @@
             "items": {
               "type": "string",
               "description": "URL or URL pattern to render.",
-              "example": [
-                "http://www.mysite.com/dynamic-pages/**"
-              ]
+              "example": "http://www.mysite.com/dynamic-pages/**"
             },
             "description": "URLs or URL patterns to render."
           },
@@ -44223,7 +44492,17 @@
         },
         "description": "Facets to use as top categories with your suggestions.\n\nIf provided, Query Suggestions adds the top facet values to each suggestion.\n",
         "default": null,
-        "nullable": true
+        "nullable": true,
+        "example": [
+          {
+            "attribute": "category",
+            "amount": 3
+          },
+          {
+            "attribute": "brand",
+            "amount": 2
+          }
+        ]
       },
       "Generate": {
         "title": "generate",
@@ -44236,7 +44515,13 @@
         },
         "description": "Facets used for generating query suggestions from facet values.\n\nFor example, if you set `generate: [\"color\", \"brand\"]`, combinations from the facet values are added as query suggestions,\nsuch as \"blue adidas\", \"red adidas\", \"blue nike\", \"red nike\", etc.\n\nYou can include nested lists.\n",
         "default": null,
-        "nullable": true
+        "nullable": true,
+        "example": [
+          [
+            "color",
+            "brand"
+          ]
+        ]
       },
       "External": {
         "type": "array",
@@ -44584,6 +44869,10 @@
           }
         ],
         "description": "Filters to promote or demote records in the search results.\n\nOptional filters work like facet filters, but they don't exclude records from the search results.\nRecords that match the optional filter rank before records that don't match.\nIf you're using a negative filter `facet:-value`, matching records rank after records that don't match.\n\n- Optional filters are applied _after_ sort-by attributes.\n- Optional filters are applied _before_ custom ranking attributes (in the default [ranking](https://www.algolia.com/doc/guides/managing-results/relevance-overview/in-depth/ranking-criteria)).\n- Optional filters don't work with numeric attributes.\n- On virtual replicas, optional filters are applied _after_ the replica's [relevant sort](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/relevant-sort).\n",
+        "example": [
+          "category:Book",
+          "author:John Doe"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -44601,6 +44890,13 @@
           }
         ],
         "description": "Filter by numeric facets.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\nYou can use numeric comparison operators: `<`, `<=`, `=`, `!=`, `>`, `>=`.\nComparisons are precise up to 3 decimals.\nYou can also provide ranges: `facet:<lower> TO <upper>`. The range includes the lower and upper boundaries.\nThe same combination rules apply as for `facetFilters`.\n",
+        "example": [
+          [
+            "inStock = 1",
+            "deliveryDate < 1441755506"
+          ],
+          "price < 1000"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -44618,6 +44914,13 @@
           }
         ],
         "description": "Filter the search by values of the special `_tags` attribute.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\nDifferent from regular facets, `_tags` can only be used for filtering (including or excluding records).\nYou won't get a facet count.\nThe same combination and escaping rules apply as for `facetFilters`.\n",
+        "example": [
+          [
+            "Book",
+            "Movie"
+          ],
+          "SciFi"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -46005,6 +46308,10 @@
           }
         ],
         "description": "Treat singular, plurals, and other forms of declensions as equivalent.\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -46374,6 +46681,10 @@
           }
         ],
         "description": "Removes stop words from the search query.\n\nStop words are common words like articles, conjunctions, prepositions, or pronouns that have little or no meaning on their own.\nIn English, \"the\", \"a\", or \"and\" are stop words.\n\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -47220,6 +47531,13 @@
           }
         ],
         "description": "Filter the search by facet values, so that only records with the same facet values are retrieved.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\n- `[filter1, filter2]` is interpreted as `filter1 AND filter2`.\n- `[[filter1, filter2], filter3]` is interpreted as `filter1 OR filter2 AND filter3`.\n- `facet:-value` is interpreted as `NOT facet:value`.\n\nWhile it's best to avoid attributes that start with a `-`, you can still filter them by escaping with a backslash:\n`facet:\\-value`.\n",
+        "example": [
+          [
+            "category:Book",
+            "category:-Movie"
+          ],
+          "author:John Doe"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -49008,6 +49326,13 @@
           }
         ],
         "description": "Filter the search by facet values, so that only records with the same facet values are retrieved.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\n- `[filter1, filter2]` is interpreted as `filter1 AND filter2`.\n- `[[filter1, filter2], filter3]` is interpreted as `filter1 OR filter2 AND filter3`.\n- `facet:-value` is interpreted as `NOT facet:value`.\n\nWhile it's best to avoid attributes that start with a `-`, you can still filter them by escaping with a backslash:\n`facet:\\-value`.\n",
+        "example": [
+          [
+            "category:Book",
+            "category:-Movie"
+          ],
+          "author:John Doe"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -49025,6 +49350,10 @@
           }
         ],
         "description": "Filters to promote or demote records in the search results.\n\nOptional filters work like facet filters, but they don't exclude records from the search results.\nRecords that match the optional filter rank before records that don't match.\nIf you're using a negative filter `facet:-value`, matching records rank after records that don't match.\n\n- Optional filters are applied _after_ sort-by attributes.\n- Optional filters are applied _before_ custom ranking attributes (in the default [ranking](https://www.algolia.com/doc/guides/managing-results/relevance-overview/in-depth/ranking-criteria)).\n- Optional filters don't work with numeric attributes.\n- On virtual replicas, optional filters are applied _after_ the replica's [relevant sort](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/relevant-sort).\n",
+        "example": [
+          "category:Book",
+          "author:John Doe"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -49042,6 +49371,13 @@
           }
         ],
         "description": "Filter by numeric facets.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\nYou can use numeric comparison operators: `<`, `<=`, `=`, `!=`, `>`, `>=`.\nComparisons are precise up to 3 decimals.\nYou can also provide ranges: `facet:<lower> TO <upper>`. The range includes the lower and upper boundaries.\nThe same combination rules apply as for `facetFilters`.\n",
+        "example": [
+          [
+            "inStock = 1",
+            "deliveryDate < 1441755506"
+          ],
+          "price < 1000"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -49059,6 +49395,13 @@
           }
         ],
         "description": "Filter the search by values of the special `_tags` attribute.\n\n**Prefer using the `filters` parameter, which supports all filter types and combinations with boolean operators.**\n\nDifferent from regular facets, `_tags` can only be used for filtering (including or excluding records).\nYou won't get a facet count.\nThe same combination and escaping rules apply as for `facetFilters`.\n",
+        "example": [
+          [
+            "Book",
+            "Movie"
+          ],
+          "SciFi"
+        ],
         "x-categories": [
           "Filtering"
         ]
@@ -50240,6 +50583,10 @@
           }
         ],
         "description": "Treat singular, plurals, and other forms of declensions as equivalent.\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -50609,6 +50956,10 @@
           }
         ],
         "description": "Removes stop words from the search query.\n\nStop words are common words like articles, conjunctions, prepositions, or pronouns that have little or no meaning on their own.\nIn English, \"the\", \"a\", or \"and\" are stop words.\n\nOnly use this feature for the languages used in your index.\n",
+        "example": [
+          "ca",
+          "es"
+        ],
         "x-categories": [
           "Languages"
         ]
@@ -60330,10 +60681,10 @@
           "UserToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "RealtimeUserSearch": {
             "type": "object",
@@ -60675,10 +61026,10 @@
             "type": "string",
             "description": "Coordinates for the center of a circle, expressed as a comma-separated string of latitude and longitude.\n\nOnly records included within a circle around this central location are included in the results.\nThe radius of the circle is determined by the `aroundRadius` and `minimumAroundRadius` settings.\nThis parameter is ignored if you also specify `insidePolygon` or `insideBoundingBox`.\n",
             "default": "",
-            "example": "40.71,-74.01",
             "x-categories": [
               "Geo-Search"
-            ]
+            ],
+            "example": "40.71,-74.01"
           },
           "AroundLatLngViaIp": {
             "type": "boolean",
@@ -60742,22 +61093,22 @@
             },
             "description": "Facets for which to retrieve facet values that match the search criteria and the number of matching facet values.\nTo retrieve all facets, use the wildcard character `*`.\nTo retrieve disjunctive facets lists, annotate any facets with the `disjunctive` modifier.\nFor more information, see [facets](https://www.algolia.com/doc/guides/managing-results/refine-results/faceting/#contextual-facet-values-and-counts) and [disjunctive faceting for Smart Groups](https://www.algolia.com/doc/guides/managing-results/compositions/search-based-groups#facets-including-disjunctive-faceting).\n",
             "default": [ ],
+            "x-categories": [
+              "Faceting"
+            ],
             "example": [
               "category",
               "disjunctive(brand)",
               "price"
-            ],
-            "x-categories": [
-              "Faceting"
             ]
           },
           "Filters": {
             "type": "string",
             "description": "Filter expression to only include items that match the filter criteria in the response.\n\nYou can use these filter expressions:\n\n- **Numeric filters.** `<facet> <op> <number>`, where `<op>` is one of `<`, `<=`, `=`, `!=`, `>`, `>=`.\n- **Ranges.** `<facet>:<lower> TO <upper>`, where `<lower>` and `<upper>` are the lower and upper limits of the range (inclusive).\n- **Facet filters.** `<facet>:<value>`, where `<facet>` is a facet attribute (case-sensitive) and `<value>` a facet value.\n- **Tag filters.** `_tags:<value>` or just `<value>` (case-sensitive).\n- **Boolean filters.** `<facet>: true | false`.\n\nYou can combine filters with `AND`, `OR`, and `NOT` operators with the following restrictions:\n\n- You can only combine filters of the same type with `OR`.\n  **Not supported:** `facet:value OR num > 3`.\n- You can't use `NOT` with combinations of filters.\n  **Not supported:** `NOT(facet:value OR facet:value)`\n- You can't combine conjunctions (`AND`) with `OR`.\n  **Not supported:** `facet:value OR (facet:value AND facet:value)`\n\nUse quotes if the facet attribute name or facet value contains spaces, keywords (`OR`, `AND`, `NOT`), or quotes.\nIf a facet attribute is an array, the filter matches if it matches at least one element of the array.\n\nFor more information, see [Filters](https://www.algolia.com/doc/guides/managing-results/refine-results/filtering).\n",
-            "example": "(category:Book OR category:Ebook) AND _tags:published",
             "x-categories": [
               "Filtering"
-            ]
+            ],
+            "example": "(category:Book OR category:Ebook) AND _tags:published"
           },
           "GetRankingInfo": {
             "type": "boolean",
@@ -60783,6 +61134,9 @@
               "$ref": "#/components/schemas/ExternalInjectedItem"
             },
             "description": "An object containing keys corresponding to the `key`s from an injection's `injectedItems` and values containing a list of hits to inject.\n",
+            "x-categories": [
+              "Retail Media Network"
+            ],
             "example": {
               "my-group-key": {
                 "items": [
@@ -60810,10 +61164,7 @@
                   }
                 ]
               }
-            },
-            "x-categories": [
-              "Retail Media Network"
-            ]
+            }
           },
           "InsideBoundingBoxArray": {
             "type": "array",
@@ -60827,6 +61178,9 @@
               }
             },
             "description": "Coordinates for a rectangular area in which to search.\n\nEach bounding box is defined by the two opposite points of its diagonal, and expressed as latitude and longitude pair:\n`[p1 lat, p1 long, p2 lat, p2 long]`.\nProvide multiple bounding boxes as nested arrays.\nFor more information, see [rectangular area](https://www.algolia.com/doc/guides/managing-results/refine-results/geolocation/#filtering-inside-rectangular-or-polygonal-areas).\n",
+            "x-categories": [
+              "Geo-Search"
+            ],
             "example": [
               [
                 47.3165,
@@ -60840,9 +61194,6 @@
                 38.643,
                 1.9916
               ]
-            ],
-            "x-categories": [
-              "Geo-Search"
             ]
           },
           "InsidePolygon": {
@@ -60857,6 +61208,9 @@
               }
             },
             "description": "Coordinates of a polygon in which to search.\n\nPolygons are defined by 3 to 10,000 points. Each point is represented by its latitude and longitude.\nProvide multiple polygons as nested arrays.\nFor more information, see [filtering inside polygons](https://www.algolia.com/doc/guides/managing-results/refine-results/geolocation/#filtering-inside-rectangular-or-polygonal-areas).\nThis parameter is ignored if you also specify `insideBoundingBox`.\n",
+            "x-categories": [
+              "Geo-Search"
+            ],
             "example": [
               [
                 47.3165,
@@ -60874,9 +61228,6 @@
                 39.2587,
                 2.0104
               ]
-            ],
-            "x-categories": [
-              "Geo-Search"
             ]
           },
           "MinimumAroundRadius": {
@@ -60922,21 +61273,21 @@
             },
             "description": "Languages for language-specific query processing steps such as plurals, stop-word removal, and word-detection dictionaries.\nThis setting sets a default list of languages used by the `removeStopWords` and `ignorePlurals` settings.\nThis setting also sets a dictionary for word detection in the logogram-based [CJK](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization/#normalization-for-logogram-based-languages-cjk) languages.\nTo support this, place the CJK language **first**.\n**Always specify a query language.**\nIf you don't specify an indexing language, the search engine uses all [supported languages](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/supported-languages),\nor the languages you specified with the `ignorePlurals` or `removeStopWords` parameters.\nThis can lead to unexpected search results.\nFor more information, see [Language-specific configuration](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/language-specific-configurations).\n",
             "default": [ ],
-            "example": [
-              "es"
-            ],
             "x-categories": [
               "Languages"
+            ],
+            "example": [
+              "es"
             ]
           },
           "RelevancyStrictness": {
             "type": "integer",
             "description": "Relevancy threshold below which less relevant results aren't included in the results.\nYou can only set `relevancyStrictness` on [virtual replica indices](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/replicas/#standard-and-virtual-replicas).\nUse this setting to strike a balance between the relevance and number of returned results.\n",
             "default": 100,
-            "example": 90,
             "x-categories": [
               "Ranking"
-            ]
+            ],
+            "example": 90
           },
           "RuleContexts": {
             "type": "array",
@@ -60945,11 +61296,11 @@
             },
             "description": "Assigns a rule context to the run query.\n[Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.\n",
             "default": [ ],
-            "example": [
-              "mobile"
-            ],
             "x-categories": [
               "Composition Rules"
+            ],
+            "example": [
+              "mobile"
             ]
           },
           "SortBy": {
@@ -60961,10 +61312,10 @@
           "UserToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "FeedsOrder": {
             "type": "array",
@@ -61045,13 +61396,13 @@
           },
           "UserData": {
             "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+            "x-categories": [
+              "Advanced"
+            ],
             "example": {
               "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
               "pluginVersion": "1.6.0"
-            },
-            "x-categories": [
-              "Advanced"
-            ]
+            }
           },
           "BaseSearchResponse": {
             "type": "object",
@@ -61161,13 +61512,13 @@
               },
               "userData": {
                 "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+                "x-categories": [
+                  "Advanced"
+                ],
                 "example": {
                   "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
                   "pluginVersion": "1.6.0"
-                },
-                "x-categories": [
-                  "Advanced"
-                ]
+                }
               },
               "queryID": {
                 "type": "string",
@@ -61216,7 +61567,7 @@
             },
             "description": "Search results (hits).\n\nHits are records from your index that match the search criteria, augmented with additional attributes, such as, for highlighting.\n"
           },
-          "SingleResultSetHitsPerPage": {
+          "SingleSearchResponseHitsPerPage": {
             "type": "integer",
             "description": "Number of hits returned per page.",
             "example": 20
@@ -61231,17 +61582,17 @@
             "description": "Number of pages of results.",
             "example": 1
           },
-          "SingleResultSetPage": {
+          "SingleSearchResponsePage": {
             "type": "integer",
             "description": "The current page of the results.",
             "example": 0
           },
-          "SingleResultSetParams": {
+          "SingleSearchResponseParams": {
             "type": "string",
             "description": "URL-encoded string of all search parameters.",
             "example": "query=a&hitsPerPage=20"
           },
-          "SingleResultSetQuery": {
+          "SingleSearchResponseQuery": {
             "type": "string",
             "description": "The search query string.",
             "example": "shoes"
@@ -61334,14 +61685,14 @@
               "type": "string"
             },
             "description": "Attributes to highlight.\nBy default, all searchable attributes are highlighted.\nUse `*` to highlight all attributes or use an empty array `[]` to turn off highlighting.\nAttribute names are case-sensitive\nWith highlighting, strings that match the search query are surrounded by HTML tags defined by `highlightPreTag` and `highlightPostTag`.\nYou can use this to visually highlight matching parts of a search query in your UI\nFor more information, see [Highlighting and snippeting](https://www.algolia.com/doc/guides/building-search-ui/ui-and-ux-patterns/highlighting-snippeting/js).\n",
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "author",
               "title",
               "conten",
               "content"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "AttributesToRetrieve": {
@@ -61353,13 +61704,13 @@
             "default": [
               "*"
             ],
+            "x-categories": [
+              "Attributes"
+            ],
             "example": [
               "author",
               "title",
               "content"
-            ],
-            "x-categories": [
-              "Attributes"
             ]
           },
           "AttributesToSnippet": {
@@ -61369,12 +61720,12 @@
             },
             "description": "Attributes for which to enable snippets.\nAttribute names are case-sensitive\nSnippets provide additional context to matched words.\nIf you enable snippets, they include 10 words, including the matched word.\nThe matched word will also be wrapped by HTML tags for highlighting.\nYou can adjust the number of words with the following notation: `ATTRIBUTE:NUMBER`,\nwhere `NUMBER` is the number of words to be extracted.\n",
             "default": [ ],
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "content:80",
               "description"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "DisableExactOnAttributes": {
@@ -61384,11 +61735,11 @@
             },
             "description": "Searchable attributes for which you want to [turn off the Exact ranking criterion](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/override-search-engine-defaults/in-depth/adjust-exact-settings/#turn-off-exact-for-some-attributes).\nAttribute names are case-sensitive\nThis can be useful for attributes with long values, where the likelihood of an exact match is high,\nsuch as product descriptions.\nTurning off the Exact ranking criterion for these attributes favors exact matching on other attributes.\nThis reduces the impact of individual attributes with a lot of content on ranking.\n",
             "default": [ ],
-            "example": [
-              "description"
-            ],
             "x-categories": [
               "Query strategy"
+            ],
+            "example": [
+              "description"
             ]
           },
           "DisableTypoToleranceOnAttributes": {
@@ -61398,11 +61749,11 @@
             },
             "description": "Attributes for which you want to turn off [typo tolerance](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance).\nAttribute names are case-sensitive\nReturning only exact matches can help when\n- [Searching in hyphenated attributes](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance/how-to/how-to-search-in-hyphenated-attributes).\n- Reducing the number of matches when you have too many.\n  This can happen with attributes that are long blocks of text, such as product descriptions.\nConsider alternatives such as `disableTypoToleranceOnWords` or adding synonyms if your attributes have intentional unusual spellings that might look like typos.\n",
             "default": [ ],
-            "example": [
-              "sku"
-            ],
             "x-categories": [
               "Typos"
+            ],
+            "example": [
+              "sku"
             ]
           },
           "SearchParamsEnableAbTest": {
@@ -61478,12 +61829,12 @@
             },
             "description": "List of [optional words](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/empty-or-insufficient-results/#create-a-list-of-optional-words).",
             "default": [ ],
+            "x-categories": [
+              "Query strategy"
+            ],
             "example": [
               "blue",
               "iphone case"
-            ],
-            "x-categories": [
-              "Query strategy"
             ]
           },
           "PercentileComputation": {
@@ -61540,12 +61891,12 @@
             },
             "description": "Restricts a search to a subset of your searchable attributes.\nAttribute names are case-sensitive.\n",
             "default": [ ],
+            "x-categories": [
+              "Filtering"
+            ],
             "example": [
               "title",
               "author"
-            ],
-            "x-categories": [
-              "Filtering"
             ]
           },
           "SearchParamsRuleContexts": {
@@ -61555,11 +61906,11 @@
             },
             "description": "Assigns a rule context to the search query.\n[Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.\n",
             "default": [ ],
-            "example": [
-              "mobile"
-            ],
             "x-categories": [
               "Rules"
+            ],
+            "example": [
+              "mobile"
             ]
           },
           "SnippetEllipsisText": {
@@ -61720,7 +62071,7 @@
               "$ref": "#/components/schemas/ResultsCompositionInfoResponse"
             }
           },
-          "BaseExternalProviderSourceConfigurationParams": {
+          "BaseExternalProviderConfigurationConfigurationParams": {
             "type": "object",
             "description": "Default values for the configuration placeholders that are not reserved Composition placeholders.",
             "example": {
@@ -61731,9 +62082,9 @@
           "MultifeedFeeds": {
             "type": "object",
             "additionalProperties": {
-              "$ref": "#/components/schemas/BehaviourFeedId"
+              "$ref": "#/components/schemas/InnerFeedId"
             },
-            "description": "A key-value store of Feed ID to Feed. Currently, the only supported Feed type is an Injection."
+            "description": "A mapping of feed IDs to injection or passthrough feeds."
           },
           "ExternalInjectedItemItemsItemMetadata": {
             "type": "object",
@@ -61912,13 +62263,13 @@
           },
           "UserData": {
             "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+            "x-categories": [
+              "Advanced"
+            ],
             "example": {
               "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
               "pluginVersion": "1.6.0"
-            },
-            "x-categories": [
-              "Advanced"
-            ]
+            }
           },
           "MaxFacetHits": {
             "maximum": 100,
@@ -61938,23 +62289,23 @@
             "default": [
               "*"
             ],
+            "x-categories": [
+              "Attributes"
+            ],
             "example": [
               "author",
               "title",
               "content"
-            ],
-            "x-categories": [
-              "Attributes"
             ]
           },
           "RelevancyStrictness": {
             "type": "integer",
             "description": "Relevancy threshold below which less relevant results aren't included in the results.\nYou can only set `relevancyStrictness` on [virtual replica indices](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/replicas/#standard-and-virtual-replicas).\nUse this setting to strike a balance between the relevance and number of returned results.\n",
             "default": 100,
-            "example": 90,
             "x-categories": [
               "Ranking"
-            ]
+            ],
+            "example": 90
           },
           "AttributesToHighlight": {
             "type": "array",
@@ -61962,14 +62313,14 @@
               "type": "string"
             },
             "description": "Attributes to highlight.\nBy default, all searchable attributes are highlighted.\nUse `*` to highlight all attributes or use an empty array `[]` to turn off highlighting.\nAttribute names are case-sensitive\nWith highlighting, strings that match the search query are surrounded by HTML tags defined by `highlightPreTag` and `highlightPostTag`.\nYou can use this to visually highlight matching parts of a search query in your UI\nFor more information, see [Highlighting and snippeting](https://www.algolia.com/doc/guides/building-search-ui/ui-and-ux-patterns/highlighting-snippeting/js).\n",
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "author",
               "title",
               "conten",
               "content"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "AttributesToSnippet": {
@@ -61979,12 +62330,12 @@
             },
             "description": "Attributes for which to enable snippets.\nAttribute names are case-sensitive\nSnippets provide additional context to matched words.\nIf you enable snippets, they include 10 words, including the matched word.\nThe matched word will also be wrapped by HTML tags for highlighting.\nYou can adjust the number of words with the following notation: `ATTRIBUTE:NUMBER`,\nwhere `NUMBER` is the number of words to be extracted.\n",
             "default": [ ],
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "content:80",
               "description"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "HighlightPreTag": {
@@ -62060,11 +62411,11 @@
             },
             "description": "Attributes for which you want to turn off [typo tolerance](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance).\nAttribute names are case-sensitive\nReturning only exact matches can help when\n- [Searching in hyphenated attributes](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance/how-to/how-to-search-in-hyphenated-attributes).\n- Reducing the number of matches when you have too many.\n  This can happen with attributes that are long blocks of text, such as product descriptions.\nConsider alternatives such as `disableTypoToleranceOnWords` or adding synonyms if your attributes have intentional unusual spellings that might look like typos.\n",
             "default": [ ],
-            "example": [
-              "sku"
-            ],
             "x-categories": [
               "Typos"
+            ],
+            "example": [
+              "sku"
             ]
           },
           "QueryLanguages": {
@@ -62074,11 +62425,11 @@
             },
             "description": "Languages for language-specific query processing steps such as plurals, stop-word removal, and word-detection dictionaries.\nThis setting sets a default list of languages used by the `removeStopWords` and `ignorePlurals` settings.\nThis setting also sets a dictionary for word detection in the logogram-based [CJK](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization/#normalization-for-logogram-based-languages-cjk) languages.\nTo support this, place the CJK language **first**.\n**Always specify a query language.**\nIf you don't specify an indexing language, the search engine uses all [supported languages](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/supported-languages),\nor the languages you specified with the `ignorePlurals` or `removeStopWords` parameters.\nThis can lead to unexpected search results.\nFor more information, see [Language-specific configuration](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/language-specific-configurations).\n",
             "default": [ ],
-            "example": [
-              "es"
-            ],
             "x-categories": [
               "Languages"
+            ],
+            "example": [
+              "es"
             ]
           },
           "DecompoundQuery": {
@@ -62120,12 +62471,12 @@
             },
             "description": "List of [optional words](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/empty-or-insufficient-results/#create-a-list-of-optional-words).",
             "default": [ ],
+            "x-categories": [
+              "Query strategy"
+            ],
             "example": [
               "blue",
               "iphone case"
-            ],
-            "x-categories": [
-              "Query strategy"
             ]
           },
           "DisableExactOnAttributes": {
@@ -62135,11 +62486,11 @@
             },
             "description": "Searchable attributes for which you want to [turn off the Exact ranking criterion](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/override-search-engine-defaults/in-depth/adjust-exact-settings/#turn-off-exact-for-some-attributes).\nAttribute names are case-sensitive\nThis can be useful for attributes with long values, where the likelihood of an exact match is high,\nsuch as product descriptions.\nTurning off the Exact ranking criterion for these attributes favors exact matching on other attributes.\nThis reduces the impact of individual attributes with a lot of content on ranking.\n",
             "default": [ ],
-            "example": [
-              "description"
-            ],
             "x-categories": [
               "Query strategy"
+            ],
+            "example": [
+              "description"
             ]
           },
           "IndexSettingsAlternativesAsExact": {
@@ -62376,14 +62727,14 @@
           "BaseIndexSettingsDecompoundedAttributes": {
             "type": "object",
             "description": "Searchable attributes to which Algolia should apply [word segmentation](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/how-to/customize-segmentation) (decompounding).\nAttribute names are case-sensitive.\n\nCompound words are formed by combining two or more individual words,\nand are particularly prevalent in Germanic languages—for example, \"firefighter\".\nWith decompounding, the individual components are indexed separately.\n\nYou can specify different lists for different languages.\nDecompounding is supported for these languages:\nDutch (`nl`), German (`de`), Finnish (`fi`), Danish (`da`), Swedish (`sv`), and Norwegian (`no`).\nDecompounding doesn't work for words with [non-spacing mark Unicode characters](https://www.charactercodes.net/category/non-spacing_mark).\nFor example, `Gartenstühle` won't be decompounded if the `ü` consists of `u` (U+0075) and `◌̈` (U+0308).\n",
+            "x-categories": [
+              "Languages"
+            ],
             "example": {
               "de": [
                 "name"
               ]
-            },
-            "x-categories": [
-              "Languages"
-            ]
+            }
           },
           "BaseIndexSettingsCustomNormalization": {
             "type": "object",
@@ -62391,15 +62742,15 @@
               "$ref": "#/components/schemas/BaseIndexSettingsCustomNormalizationAdditionalPropertiesProperty"
             },
             "description": "Characters and their normalized replacements.\nThis overrides Algolia's default [normalization](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization).\n",
+            "x-categories": [
+              "Languages"
+            ],
             "example": {
               "default": {
                 "ä": "ae",
                 "ü": "ue"
               }
-            },
-            "x-categories": [
-              "Languages"
-            ]
+            }
           },
           "ConfigurationInitialIndexSettings": {
             "type": "object",
@@ -63196,10 +63547,10 @@
           "UserToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "Score": {
             "type": "integer",
@@ -63358,18 +63709,18 @@
             "type": "string",
             "description": "Keywords to be used instead of the search query to conduct a more broader search.\nUsing the `similarQuery` parameter changes other settings\n- `queryType` is set to `prefixNone`.\n- `removeStopWords` is set to true.\n- `words` is set as the first ranking criterion.\n- All remaining words are treated as `optionalWords`.\nSince the `similarQuery` is supposed to do a broad search, they usually return many results.\nCombine it with `filters` to narrow down the list of results.\n",
             "default": "",
-            "example": "comedy drama crime Macy Buscemi",
             "x-categories": [
               "Search"
-            ]
+            ],
+            "example": "comedy drama crime Macy Buscemi"
           },
           "Filters": {
             "type": "string",
             "description": "Filter expression to only include items that match the filter criteria in the response.\n\nYou can use these filter expressions:\n\n- **Numeric filters.** `<facet> <op> <number>`, where `<op>` is one of `<`, `<=`, `=`, `!=`, `>`, `>=`.\n- **Ranges.** `<facet>:<lower> TO <upper>`, where `<lower>` and `<upper>` are the lower and upper limits of the range (inclusive).\n- **Facet filters.** `<facet>:<value>`, where `<facet>` is a facet attribute (case-sensitive) and `<value>` a facet value.\n- **Tag filters.** `_tags:<value>` or just `<value>` (case-sensitive).\n- **Boolean filters.** `<facet>: true | false`.\n\nYou can combine filters with `AND`, `OR`, and `NOT` operators with the following restrictions:\n\n- You can only combine filters of the same type with `OR`.\n  **Not supported:** `facet:value OR num > 3`.\n- You can't use `NOT` with combinations of filters.\n  **Not supported:** `NOT(facet:value OR facet:value)`\n- You can't combine conjunctions (`AND`) with `OR`.\n  **Not supported:** `facet:value OR (facet:value AND facet:value)`\n\nUse quotes if the facet attribute name or facet value contains spaces, keywords (`OR`, `AND`, `NOT`), or quotes.\nIf a facet attribute is an array, the filter matches if it matches at least one element of the array.\n\nFor more information, see [Filters](https://www.algolia.com/doc/guides/managing-results/refine-results/filtering).\n",
-            "example": "(category:Book OR category:Ebook) AND _tags:published",
             "x-categories": [
               "Filtering"
-            ]
+            ],
+            "example": "(category:Book OR category:Ebook) AND _tags:published"
           },
           "SumOrFiltersScores": {
             "type": "boolean",
@@ -63386,12 +63737,12 @@
             },
             "description": "Restricts a search to a subset of your searchable attributes.\nAttribute names are case-sensitive.\n",
             "default": [ ],
+            "x-categories": [
+              "Filtering"
+            ],
             "example": [
               "title",
               "author"
-            ],
-            "x-categories": [
-              "Filtering"
             ]
           },
           "Facets": {
@@ -63401,11 +63752,11 @@
             },
             "description": "Facets for which to retrieve facet values that match the search criteria and the number of matching facet values.\nTo retrieve all facets, use the wildcard character `*`.\nFor more information, see [facets](https://www.algolia.com/doc/guides/managing-results/refine-results/faceting/#contextual-facet-values-and-counts).\n",
             "default": [ ],
-            "example": [
-              "*"
-            ],
             "x-categories": [
               "Faceting"
+            ],
+            "example": [
+              "*"
             ]
           },
           "FacetingAfterDistinct": {
@@ -63420,10 +63771,10 @@
             "type": "string",
             "description": "Coordinates for the center of a circle, expressed as a comma-separated string of latitude and longitude.\n\nOnly records included within a circle around this central location are included in the results.\nThe radius of the circle is determined by the `aroundRadius` and `minimumAroundRadius` settings.\nThis parameter is ignored if you also specify `insidePolygon` or `insideBoundingBox`.\n",
             "default": "",
-            "example": "40.71,-74.01",
             "x-categories": [
               "Geo-Search"
-            ]
+            ],
+            "example": "40.71,-74.01"
           },
           "AroundLatLngViaIp": {
             "type": "boolean",
@@ -63460,6 +63811,9 @@
               }
             },
             "description": "Coordinates for a rectangular area in which to search.\n\nEach bounding box is defined by the two opposite points of its diagonal, and expressed as latitude and longitude pair:\n`[p1 lat, p1 long, p2 lat, p2 long]`.\nProvide multiple bounding boxes as nested arrays.\nFor more information, see [rectangular area](https://www.algolia.com/doc/guides/managing-results/refine-results/geolocation/#filtering-inside-rectangular-or-polygonal-areas).\n",
+            "x-categories": [
+              "Geo-Search"
+            ],
             "example": [
               [
                 47.3165,
@@ -63473,9 +63827,6 @@
                 38.643,
                 1.9916
               ]
-            ],
-            "x-categories": [
-              "Geo-Search"
             ]
           },
           "InsidePolygon": {
@@ -63490,6 +63841,9 @@
               }
             },
             "description": "Coordinates of a polygon in which to search.\n\nPolygons are defined by 3 to 10,000 points. Each point is represented by its latitude and longitude.\nProvide multiple polygons as nested arrays.\nFor more information, see [filtering inside polygons](https://www.algolia.com/doc/guides/managing-results/refine-results/geolocation/#filtering-inside-rectangular-or-polygonal-areas).\nThis parameter is ignored if you also specify `insideBoundingBox`.\n",
+            "x-categories": [
+              "Geo-Search"
+            ],
             "example": [
               [
                 47.3165,
@@ -63507,9 +63861,6 @@
                 39.2587,
                 2.0104
               ]
-            ],
-            "x-categories": [
-              "Geo-Search"
             ]
           },
           "NaturalLanguages": {
@@ -63530,11 +63881,11 @@
             },
             "description": "Assigns a rule context to the search query.\n[Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.\n",
             "default": [ ],
-            "example": [
-              "mobile"
-            ],
             "x-categories": [
               "Rules"
+            ],
+            "example": [
+              "mobile"
             ]
           },
           "PersonalizationImpact": {
@@ -63550,10 +63901,10 @@
           "UserToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "GetRankingInfo": {
             "type": "boolean",
@@ -63613,13 +63964,13 @@
           },
           "UserData": {
             "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+            "x-categories": [
+              "Advanced"
+            ],
             "example": {
               "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
               "pluginVersion": "1.6.0"
-            },
-            "x-categories": [
-              "Advanced"
-            ]
+            }
           },
           "MaxFacetHits": {
             "maximum": 100,
@@ -63639,23 +63990,23 @@
             "default": [
               "*"
             ],
+            "x-categories": [
+              "Attributes"
+            ],
             "example": [
               "author",
               "title",
               "content"
-            ],
-            "x-categories": [
-              "Attributes"
             ]
           },
           "RelevancyStrictness": {
             "type": "integer",
             "description": "Relevancy threshold below which less relevant results aren't included in the results.\nYou can only set `relevancyStrictness` on [virtual replica indices](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/replicas/#standard-and-virtual-replicas).\nUse this setting to strike a balance between the relevance and number of returned results.\n",
             "default": 100,
-            "example": 90,
             "x-categories": [
               "Ranking"
-            ]
+            ],
+            "example": 90
           },
           "AttributesToHighlight": {
             "type": "array",
@@ -63663,14 +64014,14 @@
               "type": "string"
             },
             "description": "Attributes to highlight.\nBy default, all searchable attributes are highlighted.\nUse `*` to highlight all attributes or use an empty array `[]` to turn off highlighting.\nAttribute names are case-sensitive\nWith highlighting, strings that match the search query are surrounded by HTML tags defined by `highlightPreTag` and `highlightPostTag`.\nYou can use this to visually highlight matching parts of a search query in your UI\nFor more information, see [Highlighting and snippeting](https://www.algolia.com/doc/guides/building-search-ui/ui-and-ux-patterns/highlighting-snippeting/js).\n",
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "author",
               "title",
               "conten",
               "content"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "AttributesToSnippet": {
@@ -63680,12 +64031,12 @@
             },
             "description": "Attributes for which to enable snippets.\nAttribute names are case-sensitive\nSnippets provide additional context to matched words.\nIf you enable snippets, they include 10 words, including the matched word.\nThe matched word will also be wrapped by HTML tags for highlighting.\nYou can adjust the number of words with the following notation: `ATTRIBUTE:NUMBER`,\nwhere `NUMBER` is the number of words to be extracted.\n",
             "default": [ ],
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "content:80",
               "description"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "HighlightPreTag": {
@@ -63751,11 +64102,11 @@
             },
             "description": "Attributes for which you want to turn off [typo tolerance](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance).\nAttribute names are case-sensitive\nReturning only exact matches can help when\n- [Searching in hyphenated attributes](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance/how-to/how-to-search-in-hyphenated-attributes).\n- Reducing the number of matches when you have too many.\n  This can happen with attributes that are long blocks of text, such as product descriptions.\nConsider alternatives such as `disableTypoToleranceOnWords` or adding synonyms if your attributes have intentional unusual spellings that might look like typos.\n",
             "default": [ ],
-            "example": [
-              "sku"
-            ],
             "x-categories": [
               "Typos"
+            ],
+            "example": [
+              "sku"
             ]
           },
           "QueryLanguages": {
@@ -63765,11 +64116,11 @@
             },
             "description": "Languages for language-specific query processing steps such as plurals, stop-word removal, and word-detection dictionaries.\nThis setting sets a default list of languages used by the `removeStopWords` and `ignorePlurals` settings.\nThis setting also sets a dictionary for word detection in the logogram-based [CJK](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization/#normalization-for-logogram-based-languages-cjk) languages.\nTo support this, place the CJK language **first**.\n**Always specify a query language.**\nIf you don't specify an indexing language, the search engine uses all [supported languages](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/supported-languages),\nor the languages you specified with the `ignorePlurals` or `removeStopWords` parameters.\nThis can lead to unexpected search results.\nFor more information, see [Language-specific configuration](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/language-specific-configurations).\n",
             "default": [ ],
-            "example": [
-              "es"
-            ],
             "x-categories": [
               "Languages"
+            ],
+            "example": [
+              "es"
             ]
           },
           "DecompoundQuery": {
@@ -63803,12 +64154,12 @@
             },
             "description": "List of [optional words](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/empty-or-insufficient-results/#create-a-list-of-optional-words).",
             "default": [ ],
+            "x-categories": [
+              "Query strategy"
+            ],
             "example": [
               "blue",
               "iphone case"
-            ],
-            "x-categories": [
-              "Query strategy"
             ]
           },
           "DisableExactOnAttributes": {
@@ -63818,11 +64169,11 @@
             },
             "description": "Searchable attributes for which you want to [turn off the Exact ranking criterion](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/override-search-engine-defaults/in-depth/adjust-exact-settings/#turn-off-exact-for-some-attributes).\nAttribute names are case-sensitive\nThis can be useful for attributes with long values, where the likelihood of an exact match is high,\nsuch as product descriptions.\nTurning off the Exact ranking criterion for these attributes favors exact matching on other attributes.\nThis reduces the impact of individual attributes with a lot of content on ranking.\n",
             "default": [ ],
-            "example": [
-              "description"
-            ],
             "x-categories": [
               "Query strategy"
+            ],
+            "example": [
+              "description"
             ]
           },
           "IndexSettingsAlternativesAsExact": {
@@ -64213,13 +64564,13 @@
               },
               "userData": {
                 "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+                "x-categories": [
+                  "Advanced"
+                ],
                 "example": {
                   "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
                   "pluginVersion": "1.6.0"
-                },
-                "x-categories": [
-                  "Advanced"
-                ]
+                }
               },
               "queryID": {
                 "type": "string",
@@ -64376,14 +64727,14 @@
           "BaseIndexSettingsDecompoundedAttributes": {
             "type": "object",
             "description": "Searchable attributes to which Algolia should apply [word segmentation](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/how-to/customize-segmentation) (decompounding).\nAttribute names are case-sensitive.\n\nCompound words are formed by combining two or more individual words,\nand are particularly prevalent in Germanic languages—for example, \"firefighter\".\nWith decompounding, the individual components are indexed separately.\n\nYou can specify different lists for different languages.\nDecompounding is supported for these languages:\nDutch (`nl`), German (`de`), Finnish (`fi`), Danish (`da`), Swedish (`sv`), and Norwegian (`no`).\nDecompounding doesn't work for words with [non-spacing mark Unicode characters](https://www.charactercodes.net/category/non-spacing_mark).\nFor example, `Gartenstühle` won't be decompounded if the `ü` consists of `u` (U+0075) and `◌̈` (U+0308).\n",
+            "x-categories": [
+              "Languages"
+            ],
             "example": {
               "de": [
                 "name"
               ]
-            },
-            "x-categories": [
-              "Languages"
-            ]
+            }
           },
           "BaseIndexSettingsCustomNormalization": {
             "type": "object",
@@ -64391,15 +64742,15 @@
               "$ref": "#/components/schemas/BaseIndexSettingsCustomNormalizationAdditionalPropertiesProperty"
             },
             "description": "Characters and their normalized replacements.\nThis overrides Algolia's default [normalization](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization).\n",
+            "x-categories": [
+              "Languages"
+            ],
             "example": {
               "default": {
                 "ä": "ae",
                 "ü": "ue"
               }
-            },
-            "x-categories": [
-              "Languages"
-            ]
+            }
           },
           "BaseSearchResponseAppliedRulesItem": {
             "type": "object"
@@ -64624,18 +64975,18 @@
             "type": "string",
             "description": "Keywords to be used instead of the search query to conduct a more broader search.\nUsing the `similarQuery` parameter changes other settings\n- `queryType` is set to `prefixNone`.\n- `removeStopWords` is set to true.\n- `words` is set as the first ranking criterion.\n- All remaining words are treated as `optionalWords`.\nSince the `similarQuery` is supposed to do a broad search, they usually return many results.\nCombine it with `filters` to narrow down the list of results.\n",
             "default": "",
-            "example": "comedy drama crime Macy Buscemi",
             "x-categories": [
               "Search"
-            ]
+            ],
+            "example": "comedy drama crime Macy Buscemi"
           },
           "Filters": {
             "type": "string",
             "description": "Filter expression to only include items that match the filter criteria in the response.\n\nYou can use these filter expressions:\n\n- **Numeric filters.** `<facet> <op> <number>`, where `<op>` is one of `<`, `<=`, `=`, `!=`, `>`, `>=`.\n- **Ranges.** `<facet>:<lower> TO <upper>`, where `<lower>` and `<upper>` are the lower and upper limits of the range (inclusive).\n- **Facet filters.** `<facet>:<value>`, where `<facet>` is a facet attribute (case-sensitive) and `<value>` a facet value.\n- **Tag filters.** `_tags:<value>` or just `<value>` (case-sensitive).\n- **Boolean filters.** `<facet>: true | false`.\n\nYou can combine filters with `AND`, `OR`, and `NOT` operators with the following restrictions:\n\n- You can only combine filters of the same type with `OR`.\n  **Not supported:** `facet:value OR num > 3`.\n- You can't use `NOT` with combinations of filters.\n  **Not supported:** `NOT(facet:value OR facet:value)`\n- You can't combine conjunctions (`AND`) with `OR`.\n  **Not supported:** `facet:value OR (facet:value AND facet:value)`\n\nUse quotes if the facet attribute name or facet value contains spaces, keywords (`OR`, `AND`, `NOT`), or quotes.\nIf a facet attribute is an array, the filter matches if it matches at least one element of the array.\n\nFor more information, see [Filters](https://www.algolia.com/doc/guides/managing-results/refine-results/filtering).\n",
-            "example": "(category:Book OR category:Ebook) AND _tags:published",
             "x-categories": [
               "Filtering"
-            ]
+            ],
+            "example": "(category:Book OR category:Ebook) AND _tags:published"
           },
           "SumOrFiltersScores": {
             "type": "boolean",
@@ -64652,12 +65003,12 @@
             },
             "description": "Restricts a search to a subset of your searchable attributes.\nAttribute names are case-sensitive.\n",
             "default": [ ],
+            "x-categories": [
+              "Filtering"
+            ],
             "example": [
               "title",
               "author"
-            ],
-            "x-categories": [
-              "Filtering"
             ]
           },
           "FacetingAfterDistinct": {
@@ -64690,10 +65041,10 @@
             "type": "string",
             "description": "Coordinates for the center of a circle, expressed as a comma-separated string of latitude and longitude.\n\nOnly records included within a circle around this central location are included in the results.\nThe radius of the circle is determined by the `aroundRadius` and `minimumAroundRadius` settings.\nThis parameter is ignored if you also specify `insidePolygon` or `insideBoundingBox`.\n",
             "default": "",
-            "example": "40.71,-74.01",
             "x-categories": [
               "Geo-Search"
-            ]
+            ],
+            "example": "40.71,-74.01"
           },
           "AroundLatLngViaIp": {
             "type": "boolean",
@@ -64730,6 +65081,9 @@
               }
             },
             "description": "Coordinates for a rectangular area in which to search.\n\nEach bounding box is defined by the two opposite points of its diagonal, and expressed as latitude and longitude pair:\n`[p1 lat, p1 long, p2 lat, p2 long]`.\nProvide multiple bounding boxes as nested arrays.\nFor more information, see [rectangular area](https://www.algolia.com/doc/guides/managing-results/refine-results/geolocation/#filtering-inside-rectangular-or-polygonal-areas).\n",
+            "x-categories": [
+              "Geo-Search"
+            ],
             "example": [
               [
                 47.3165,
@@ -64743,9 +65097,6 @@
                 38.643,
                 1.9916
               ]
-            ],
-            "x-categories": [
-              "Geo-Search"
             ]
           },
           "InsidePolygon": {
@@ -64760,6 +65111,9 @@
               }
             },
             "description": "Coordinates of a polygon in which to search.\n\nPolygons are defined by 3 to 10,000 points. Each point is represented by its latitude and longitude.\nProvide multiple polygons as nested arrays.\nFor more information, see [filtering inside polygons](https://www.algolia.com/doc/guides/managing-results/refine-results/geolocation/#filtering-inside-rectangular-or-polygonal-areas).\nThis parameter is ignored if you also specify `insideBoundingBox`.\n",
+            "x-categories": [
+              "Geo-Search"
+            ],
             "example": [
               [
                 47.3165,
@@ -64777,9 +65131,6 @@
                 39.2587,
                 2.0104
               ]
-            ],
-            "x-categories": [
-              "Geo-Search"
             ]
           },
           "NaturalLanguages": {
@@ -64800,11 +65151,11 @@
             },
             "description": "Assigns a rule context to the search query.\n[Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.\n",
             "default": [ ],
-            "example": [
-              "mobile"
-            ],
             "x-categories": [
               "Rules"
+            ],
+            "example": [
+              "mobile"
             ]
           },
           "PersonalizationImpact": {
@@ -64820,10 +65171,10 @@
           "UserToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "GetRankingInfo": {
             "type": "boolean",
@@ -64890,23 +65241,23 @@
             "default": [
               "*"
             ],
+            "x-categories": [
+              "Attributes"
+            ],
             "example": [
               "author",
               "title",
               "content"
-            ],
-            "x-categories": [
-              "Attributes"
             ]
           },
           "RelevancyStrictness": {
             "type": "integer",
             "description": "Relevancy threshold below which less relevant results aren't included in the results.\nYou can only set `relevancyStrictness` on [virtual replica indices](https://www.algolia.com/doc/guides/managing-results/refine-results/sorting/in-depth/replicas/#standard-and-virtual-replicas).\nUse this setting to strike a balance between the relevance and number of returned results.\n",
             "default": 100,
-            "example": 90,
             "x-categories": [
               "Ranking"
-            ]
+            ],
+            "example": 90
           },
           "AttributesToHighlight": {
             "type": "array",
@@ -64914,14 +65265,14 @@
               "type": "string"
             },
             "description": "Attributes to highlight.\nBy default, all searchable attributes are highlighted.\nUse `*` to highlight all attributes or use an empty array `[]` to turn off highlighting.\nAttribute names are case-sensitive\nWith highlighting, strings that match the search query are surrounded by HTML tags defined by `highlightPreTag` and `highlightPostTag`.\nYou can use this to visually highlight matching parts of a search query in your UI\nFor more information, see [Highlighting and snippeting](https://www.algolia.com/doc/guides/building-search-ui/ui-and-ux-patterns/highlighting-snippeting/js).\n",
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "author",
               "title",
               "conten",
               "content"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "AttributesToSnippet": {
@@ -64931,12 +65282,12 @@
             },
             "description": "Attributes for which to enable snippets.\nAttribute names are case-sensitive\nSnippets provide additional context to matched words.\nIf you enable snippets, they include 10 words, including the matched word.\nThe matched word will also be wrapped by HTML tags for highlighting.\nYou can adjust the number of words with the following notation: `ATTRIBUTE:NUMBER`,\nwhere `NUMBER` is the number of words to be extracted.\n",
             "default": [ ],
+            "x-categories": [
+              "Highlighting and Snippeting"
+            ],
             "example": [
               "content:80",
               "description"
-            ],
-            "x-categories": [
-              "Highlighting and Snippeting"
             ]
           },
           "HighlightPreTag": {
@@ -65012,11 +65363,11 @@
             },
             "description": "Attributes for which you want to turn off [typo tolerance](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance).\nAttribute names are case-sensitive\nReturning only exact matches can help when\n- [Searching in hyphenated attributes](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/typo-tolerance/how-to/how-to-search-in-hyphenated-attributes).\n- Reducing the number of matches when you have too many.\n  This can happen with attributes that are long blocks of text, such as product descriptions.\nConsider alternatives such as `disableTypoToleranceOnWords` or adding synonyms if your attributes have intentional unusual spellings that might look like typos.\n",
             "default": [ ],
-            "example": [
-              "sku"
-            ],
             "x-categories": [
               "Typos"
+            ],
+            "example": [
+              "sku"
             ]
           },
           "QueryLanguages": {
@@ -65026,11 +65377,11 @@
             },
             "description": "Languages for language-specific query processing steps such as plurals, stop-word removal, and word-detection dictionaries.\nThis setting sets a default list of languages used by the `removeStopWords` and `ignorePlurals` settings.\nThis setting also sets a dictionary for word detection in the logogram-based [CJK](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization/#normalization-for-logogram-based-languages-cjk) languages.\nTo support this, place the CJK language **first**.\n**Always specify a query language.**\nIf you don't specify an indexing language, the search engine uses all [supported languages](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/supported-languages),\nor the languages you specified with the `ignorePlurals` or `removeStopWords` parameters.\nThis can lead to unexpected search results.\nFor more information, see [Language-specific configuration](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/language-specific-configurations).\n",
             "default": [ ],
-            "example": [
-              "es"
-            ],
             "x-categories": [
               "Languages"
+            ],
+            "example": [
+              "es"
             ]
           },
           "DecompoundQuery": {
@@ -65072,12 +65423,12 @@
             },
             "description": "List of [optional words](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/empty-or-insufficient-results/#create-a-list-of-optional-words).",
             "default": [ ],
+            "x-categories": [
+              "Query strategy"
+            ],
             "example": [
               "blue",
               "iphone case"
-            ],
-            "x-categories": [
-              "Query strategy"
             ]
           },
           "DisableExactOnAttributes": {
@@ -65087,11 +65438,11 @@
             },
             "description": "Searchable attributes for which you want to [turn off the Exact ranking criterion](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/override-search-engine-defaults/in-depth/adjust-exact-settings/#turn-off-exact-for-some-attributes).\nAttribute names are case-sensitive\nThis can be useful for attributes with long values, where the likelihood of an exact match is high,\nsuch as product descriptions.\nTurning off the Exact ranking criterion for these attributes favors exact matching on other attributes.\nThis reduces the impact of individual attributes with a lot of content on ranking.\n",
             "default": [ ],
-            "example": [
-              "description"
-            ],
             "x-categories": [
               "Query strategy"
+            ],
+            "example": [
+              "description"
             ]
           },
           "IndexSettingsAlternativesAsExact": {
@@ -65237,13 +65588,13 @@
           },
           "UserData": {
             "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+            "x-categories": [
+              "Advanced"
+            ],
             "example": {
               "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
               "pluginVersion": "1.6.0"
-            },
-            "x-categories": [
-              "Advanced"
-            ]
+            }
           },
           "BaseSearchResponse": {
             "type": "object",
@@ -65353,13 +65704,13 @@
               },
               "userData": {
                 "description": "An object with custom data.\n\nYou can store up to 32kB as custom data.\n",
+                "x-categories": [
+                  "Advanced"
+                ],
                 "example": {
                   "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
                   "pluginVersion": "1.6.0"
-                },
-                "x-categories": [
-                  "Advanced"
-                ]
+                }
               },
               "queryID": {
                 "type": "string",
@@ -65766,14 +66117,14 @@
           "BaseIndexSettingsDecompoundedAttributes": {
             "type": "object",
             "description": "Searchable attributes to which Algolia should apply [word segmentation](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/how-to/customize-segmentation) (decompounding).\nAttribute names are case-sensitive.\n\nCompound words are formed by combining two or more individual words,\nand are particularly prevalent in Germanic languages—for example, \"firefighter\".\nWith decompounding, the individual components are indexed separately.\n\nYou can specify different lists for different languages.\nDecompounding is supported for these languages:\nDutch (`nl`), German (`de`), Finnish (`fi`), Danish (`da`), Swedish (`sv`), and Norwegian (`no`).\nDecompounding doesn't work for words with [non-spacing mark Unicode characters](https://www.charactercodes.net/category/non-spacing_mark).\nFor example, `Gartenstühle` won't be decompounded if the `ü` consists of `u` (U+0075) and `◌̈` (U+0308).\n",
+            "x-categories": [
+              "Languages"
+            ],
             "example": {
               "de": [
                 "name"
               ]
-            },
-            "x-categories": [
-              "Languages"
-            ]
+            }
           },
           "BaseIndexSettingsCustomNormalization": {
             "type": "object",
@@ -65781,15 +66132,15 @@
               "$ref": "#/components/schemas/BaseIndexSettingsCustomNormalizationAdditionalPropertiesProperty"
             },
             "description": "Characters and their normalized replacements.\nThis overrides Algolia's default [normalization](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/normalization).\n",
+            "x-categories": [
+              "Languages"
+            ],
             "example": {
               "default": {
                 "ä": "ae",
                 "ü": "ue"
               }
-            },
-            "x-categories": [
-              "Languages"
-            ]
+            }
           },
           "ConsequenceUserData": {
             "type": "object",

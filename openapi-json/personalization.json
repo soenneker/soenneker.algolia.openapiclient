@@ -248,10 +248,10 @@
             "schema": {
               "type": "string",
               "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-              "example": "test-user-123",
               "x-categories": [
                 "Personalization"
-              ]
+              ],
+              "example": "test-user-123"
             }
           }
         ],
@@ -312,10 +312,10 @@
             "schema": {
               "type": "string",
               "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-              "example": "test-user-123",
               "x-categories": [
                 "Personalization"
-              ]
+              ],
+              "example": "test-user-123"
             }
           }
         ],
@@ -606,10 +606,10 @@
           "userToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "lastEventAt": {
             "type": "string",
@@ -632,10 +632,10 @@
           "userToken": {
             "type": "string",
             "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-            "example": "test-user-123",
             "x-categories": [
               "Personalization"
-            ]
+            ],
+            "example": "test-user-123"
           },
           "deletedUntil": {
             "type": "string",
@@ -751,10 +751,10 @@
         "schema": {
           "type": "string",
           "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-          "example": "test-user-123",
           "x-categories": [
             "Personalization"
-          ]
+          ],
+          "example": "test-user-123"
         }
       }
     },
@@ -831,10 +831,10 @@
     "UserToken": {
       "type": "string",
       "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-      "example": "test-user-123",
       "x-categories": [
         "Personalization"
-      ]
+      ],
+      "example": "test-user-123"
     },
     "Score": {
       "type": "integer",

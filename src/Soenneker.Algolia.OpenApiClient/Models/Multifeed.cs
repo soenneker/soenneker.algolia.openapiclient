@@ -25,7 +25,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>A key-value store of Feed ID to Feed. Currently, the only supported Feed type is an Injection.</summary>
+        /// <summary>A mapping of feed IDs to injection or passthrough feeds.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.Algolia.OpenApiClient.Models.MultifeedFeeds? Feeds { get => _explicitNullValueFeeds; set { _explicitNullValueFeeds = value; AdditionalData?.Remove("feeds"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("feeds"); else _explicitNullProperties?.Remove("feeds"); } }

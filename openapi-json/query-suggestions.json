@@ -649,7 +649,17 @@
         },
         "description": "Facets to use as top categories with your suggestions.\n\nIf provided, Query Suggestions adds the top facet values to each suggestion.\n",
         "default": null,
-        "nullable": true
+        "nullable": true,
+        "example": [
+          {
+            "attribute": "category",
+            "amount": 3
+          },
+          {
+            "attribute": "brand",
+            "amount": 2
+          }
+        ]
       },
       "Generate": {
         "title": "generate",
@@ -662,7 +672,13 @@
         },
         "description": "Facets used for generating query suggestions from facet values.\n\nFor example, if you set \u0060generate: [\u0022color\u0022, \u0022brand\u0022]\u0060, combinations from the facet values are added as query suggestions,\nsuch as \u0022blue adidas\u0022, \u0022red adidas\u0022, \u0022blue nike\u0022, \u0022red nike\u0022, etc.\n\nYou can include nested lists.\n",
         "default": null,
-        "nullable": true
+        "nullable": true,
+        "example": [
+          [
+            "color",
+            "brand"
+          ]
+        ]
       },
       "External": {
         "type": "array",

@@ -11,7 +11,7 @@ namespace Soenneker.Algolia.OpenApiClient.Models
     /// Default values for the configuration placeholders that are not reserved Composition placeholders.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class BaseExternalProviderSourceConfigurationParams : IAdditionalDataHolder, IParsable
+    public partial class BaseExternalProviderConfigurationConfigurationParams : IAdditionalDataHolder, IParsable
     , global::Soenneker.OpenApi.Generated.IOpenApiExplicitNulls {
         // Track explicitly assigned nulls separately from absent properties.
         private global::System.Collections.Generic.HashSet<string> _explicitNullProperties = null!;
@@ -23,21 +23,21 @@ namespace Soenneker.Algolia.OpenApiClient.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderSourceConfigurationParams"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderConfigurationConfigurationParams"/> and sets the default values.
         /// </summary>
-        public BaseExternalProviderSourceConfigurationParams()
+        public BaseExternalProviderConfigurationConfigurationParams()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderSourceConfigurationParams"/></returns>
+        /// <returns>A <see cref="global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderConfigurationConfigurationParams"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderSourceConfigurationParams CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderConfigurationConfigurationParams CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderSourceConfigurationParams(), parseNode);
+            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Algolia.OpenApiClient.Models.BaseExternalProviderConfigurationConfigurationParams(), parseNode);
         }
         /// <summary>
         /// The deserialization information for the current model

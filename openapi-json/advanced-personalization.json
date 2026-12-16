@@ -488,10 +488,10 @@
             "schema": {
               "type": "string",
               "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-              "example": "test-user-123",
               "x-categories": [
                 "Personalization"
-              ]
+              ],
+              "example": "test-user-123"
             }
           }
         ],
@@ -541,10 +541,10 @@
             "schema": {
               "type": "string",
               "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-              "example": "test-user-123",
               "x-categories": [
                 "Personalization"
-              ]
+              ],
+              "example": "test-user-123"
             }
           }
         ],
@@ -2030,10 +2030,10 @@
         "schema": {
           "type": "string",
           "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-          "example": "test-user-123",
           "x-categories": [
             "Personalization"
-          ]
+          ],
+          "example": "test-user-123"
         }
       }
     },
@@ -2091,10 +2091,10 @@
     "UserToken": {
       "type": "string",
       "description": "Unique pseudonymous or anonymous user identifier.\n\nThis helps with analytics and click and conversion events.\nFor more information, see [user token](https://www.algolia.com/doc/guides/sending-events/concepts/usertoken).\n",
-      "example": "test-user-123",
       "x-categories": [
         "Personalization"
-      ]
+      ],
+      "example": "test-user-123"
     },
     "RealtimeUserSearch": {
       "type": "object",

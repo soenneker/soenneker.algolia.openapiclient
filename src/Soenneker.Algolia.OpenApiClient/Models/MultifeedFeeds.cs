@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.Algolia.OpenApiClient.Models
 {
     /// <summary>
-    /// A key-value store of Feed ID to Feed. Currently, the only supported Feed type is an Injection.
+    /// A mapping of feed IDs to injection or passthrough feeds.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class MultifeedFeeds : IAdditionalDataHolder, IParsable
