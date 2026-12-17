@@ -2,7 +2,7 @@
   "descriptionHash": "40645612A875D2907B3D228CA8514884BFDBBFA129C17AED1F83DFD8C2812ECAAFBA122967E4DA9BFB0A9C16CDB9AFE26BD01AE6357E8175787C381E78AE292F",
   "descriptionLocation": "../../openapi-json/fixed.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.39.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "AlgoliaOpenApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "Soenneker.Algolia.OpenApiClient",
